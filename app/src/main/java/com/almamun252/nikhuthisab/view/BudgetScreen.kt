@@ -41,6 +41,7 @@ import com.almamun252.nikhuthisab.ui.theme.themed
 import com.almamun252.nikhuthisab.data.LanguagePreferences // 🔥 এটি যুক্ত করা হয়েছে
 import com.almamun252.nikhuthisab.model.Budget
 import com.almamun252.nikhuthisab.viewmodel.BudgetViewModel
+import com.almamun252.nikhuthisab.viewmodel.AccountViewModel
 import com.almamun252.nikhuthisab.viewmodel.TransactionViewModel
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -52,7 +53,8 @@ import java.util.Locale
 fun BudgetScreen(
     navController: NavController,
     budgetViewModel: BudgetViewModel = viewModel(),
-    transactionViewModel: TransactionViewModel = viewModel() // খরচের হিসাব আনার জন্য
+    transactionViewModel: TransactionViewModel = viewModel(), // খরচের হিসাব আনার জন্য
+    accountViewModel: AccountViewModel = viewModel()
 ) {
     val context = LocalContext.current
 
@@ -69,11 +71,12 @@ fun BudgetScreen(
     // ডাটাবেস থেকে ডেটা আনা
     val budgets by budgetViewModel.getBudgetsForMonth(currentMonthStr).collectAsState(initial = emptyList())
     val allTransactions by transactionViewModel.allTransactions.collectAsState()
+    val accounts by accountViewModel.state.collectAsState()
 
     // এই মাসের সবগুলো খরচ ফিল্টার করা
-    val thisMonthExpenses = remember(allTransactions) {
+    val thisMonthExpenses = remember(allTransactions, accounts) {
         allTransactions.filter { tx ->
-            tx.type == "Expense" &&
+            tx.type == "Expense" && accounts.isInMain(tx) &&
                     SimpleDateFormat("MM-yyyy", Locale.US).format(Date(tx.date)) == currentMonthStr
         }
     }

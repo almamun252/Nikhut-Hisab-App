@@ -9,7 +9,7 @@ data class Transaction(
     val id: Int = 0,
     val title: String,
     val amount: Double,
-    val type: String, // "Income", "Expense", "Lending", "Borrowing"
+    val type: String, // "Income", "Expense", "Lending", "Borrowing", "Transfer"
     val category: String,
     val date: Long,
     val note: String? = null, // <-- শর্ট নোট
@@ -26,7 +26,12 @@ data class Transaction(
 
     // ধার শোধ/ফেরতের হিস্ট্রি এন্ট্রি কি না। এই টাকা মূল ধারের settledAmount-এ আগেই গোনা হয়,
     // তাই ব্যালেন্সে আবার যোগ-বিয়োগ করা হয় না।
-    val isDebtSettlement: Boolean = false
+    val isDebtSettlement: Boolean = false,
+
+    // --- অ্যাকাউন্ট (ক্যাশ, বিকাশ, ব্যাংক, আলাদা ব্যবসা) ---
+    val accountId: Int = Account.DEFAULT_ID, // টাকা যেখানে এসেছে বা যেখান থেকে গেছে
+    val toAccountId: Int? = null,            // শুধু "Transfer": টাকা যে অ্যাকাউন্টে গেছে
+    val debtId: Int? = null                  // শোধের এন্ট্রি হলে কোন ধারের
 )
 
 /** Text that versions 4.2.0 and 4.2.1 wrote on repayment entries before [Transaction.isDebtSettlement] existed. */

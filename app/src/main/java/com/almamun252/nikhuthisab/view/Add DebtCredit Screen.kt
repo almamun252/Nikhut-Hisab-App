@@ -37,6 +37,7 @@ import com.almamun252.nikhuthisab.ui.theme.DarkTint
 import com.almamun252.nikhuthisab.ui.theme.themed
 import com.almamun252.nikhuthisab.data.LanguagePreferences // 🔥 এটি যুক্ত করা হয়েছে
 import com.almamun252.nikhuthisab.model.Transaction
+import com.almamun252.nikhuthisab.viewmodel.AccountViewModel
 import com.almamun252.nikhuthisab.viewmodel.TransactionViewModel
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -49,7 +50,8 @@ fun AddDebtCreditScreen(
     navController: NavController,
     type: String, // "Lending" বা "Borrowing"
     transactionId: Int? = null,
-    viewModel: TransactionViewModel = viewModel()
+    viewModel: TransactionViewModel = viewModel(),
+    accountViewModel: AccountViewModel = viewModel()
 ) {
     val context = LocalContext.current
 
@@ -62,7 +64,12 @@ fun AddDebtCreditScreen(
     var isVisible by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { isVisible = true }
 
+    val accounts by accountViewModel.state.collectAsState()
     val existingTransaction = transactions.find { it.id == transactionId }
+
+    // কোন অ্যাকাউন্ট: নিজে বাছলে সেটা, এডিটে আগেরটা, নতুন হলে শেষবার যেটা ব্যবহার হয়েছে
+    var pickedAccountId by remember { mutableStateOf<Int?>(null) }
+    val accountId = pickedAccountId ?: existingTransaction?.accountId ?: accounts.defaultAccountId
 
     var amount by remember { mutableStateOf("") }
     var title by remember { mutableStateOf("") }
@@ -170,6 +177,14 @@ fun AddDebtCreditScreen(
                         labelBackgroundColor = screenBackgroundColor
                     )
 
+                    AccountPicker(
+                        state = accounts,
+                        selectedId = accountId,
+                        label = stringResource(if (isLending) R.string.account_pick_lending else R.string.account_pick_borrowing),
+                        currency = selectedCurrency,
+                        onSelect = { pickedAccountId = it }
+                    )
+
                     // Transaction Date & Time (Standard OutlinedTextField with transparent bg)
                     val sdf = SimpleDateFormat("dd MMM, yyyy  •  hh:mm a", Locale.getDefault())
 
@@ -263,7 +278,8 @@ fun AddDebtCreditScreen(
                             date = selectedDateMillis,
                             note = note.trim().ifEmpty { null },
                             dueDate = dueDateMillis,
-                            settledAmount = settledAmount // এডিট করার সময় আগেরটা ঠিক থাকবে
+                            settledAmount = settledAmount, // এডিট করার সময় আগেরটা ঠিক থাকবে
+                            accountId = accountId
                         )
 
                         if (transactionId != null && existingTransaction != null) {
@@ -271,6 +287,7 @@ fun AddDebtCreditScreen(
                             Toast.makeText(context, context.getString(R.string.msg_updated_successfully), Toast.LENGTH_SHORT).show()
                         } else {
                             viewModel.insertTransaction(transaction)
+                            accountViewModel.rememberLastAccount(accountId)
                             Toast.makeText(context, context.getString(R.string.msg_saved_successfully), Toast.LENGTH_SHORT).show()
                         }
 

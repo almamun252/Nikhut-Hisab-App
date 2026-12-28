@@ -23,7 +23,7 @@ class RoughViewModel(application: Application) : AndroidViewModel(application) {
     fun clearAll() = viewModelScope.launch { roughDao.clearAllRough() }
 
     // 🔥 সেই কিলার ফিচার: মুভ টু মেইন খরচের খাতা
-    fun moveToMain(rough: RoughTransaction) = viewModelScope.launch {
+    fun moveToMain(rough: RoughTransaction, accountId: Int) = viewModelScope.launch {
         val catOtherStr = getApplication<Application>().getString(R.string.cat_other)
 
         // Reflection ব্যবহার করে ক্যাটাগরি ও নোট আনা হচ্ছে (যাতে পুরানো ভার্সনের সাথে ক্র্যাশ না করে)
@@ -37,6 +37,7 @@ class RoughViewModel(application: Application) : AndroidViewModel(application) {
             category = categoryName?.ifEmpty { catOtherStr } ?: catOtherStr, // রাফ খাতার ক্যাটাগরি থাকলে সেটি বসবে, না থাকলে ডিফল্ট
             type = "Expense",
             date = System.currentTimeMillis(),
+            accountId = accountId,
             note = noteText?.ifEmpty { null } // রাফ খাতার নোট থাকলে সেটিও মেইন খাতায় চলে যাবে
         )
         // ২. মেইন ডাটাবেসে সেভ করা

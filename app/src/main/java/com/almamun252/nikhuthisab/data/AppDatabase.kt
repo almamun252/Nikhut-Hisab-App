@@ -6,19 +6,21 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
+import com.almamun252.nikhuthisab.model.Account
 import com.almamun252.nikhuthisab.model.Budget
 import com.almamun252.nikhuthisab.model.DebtSettlementText
 import com.almamun252.nikhuthisab.model.RoughTransaction
 import com.almamun252.nikhuthisab.model.ShoppingItem
 import com.almamun252.nikhuthisab.model.Transaction
 
-// ভার্সন 7 করা হলো
-@Database(entities = [Transaction::class, Budget::class, RoughTransaction::class, ShoppingItem::class], version = 7, exportSchema = false)
+// ভার্সন 8 করা হলো
+@Database(entities = [Transaction::class, Budget::class, RoughTransaction::class, ShoppingItem::class, Account::class], version = 8, exportSchema = false)
 abstract class AppDatabase : RoomDatabase() {
 
     abstract fun transactionDao(): TransactionDao
     abstract fun budgetDao(): BudgetDao
     abstract fun roughDao(): RoughDao
+    abstract fun accountDao(): AccountDao
     abstract fun shoppingDao(): ShoppingDao // নতুন ডাও যুক্ত করা হলো
 
     companion object {
@@ -122,6 +124,34 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        // মাইগ্রেশন (৭ থেকে ৮) - অ্যাকাউন্ট। আগের সব লেনদেন "ক্যাশ"-এ থাকবে, তাই ব্যালেন্স বদলাবে না
+        val MIGRATION_7_8 = object : Migration(7, 8) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `accounts` (
+                        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        `name` TEXT NOT NULL,
+                        `icon` TEXT NOT NULL,
+                        `color` INTEGER NOT NULL,
+                        `openingBalance` REAL NOT NULL,
+                        `includeInMain` INTEGER NOT NULL,
+                        `isArchived` INTEGER NOT NULL
+                    )
+                    """.trimIndent()
+                )
+                database.execSQL(Account.INSERT_DEFAULT_SQL)
+                database.execSQL("ALTER TABLE transactions ADD COLUMN accountId INTEGER NOT NULL DEFAULT ${Account.DEFAULT_ID}")
+                database.execSQL("ALTER TABLE transactions ADD COLUMN toAccountId INTEGER")
+                database.execSQL("ALTER TABLE transactions ADD COLUMN debtId INTEGER")
+            }
+        }
+
+        // নতুন ইনস্টলে "ক্যাশ" অ্যাকাউন্ট তৈরি করা
+        val CREATE_DEFAULT_ACCOUNT = object : Callback() {
+            override fun onCreate(db: SupportSQLiteDatabase) = db.execSQL(Account.INSERT_DEFAULT_SQL)
+        }
+
         fun getDatabase(context: Context): AppDatabase {
             return INSTANCE ?: synchronized(this) {
                 INSTANCE?.let { return it }
@@ -130,8 +160,9 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "nikhut_hisab_database"
                 )
-                    // এখানে নতুন MIGRATION_6_7 যুক্ত করা হলো
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
+                    // এখানে নতুন MIGRATION_7_8 যুক্ত করা হলো
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8)
+                    .addCallback(CREATE_DEFAULT_ACCOUNT)
                     .build()
                 INSTANCE = instance
                 instance

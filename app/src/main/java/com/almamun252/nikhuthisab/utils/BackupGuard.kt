@@ -53,6 +53,7 @@ object BackupGuard {
             budgets.mapTo(keys) { "b:${it.id}:${it.category}:${it.monthYear}" }
             roughTransactions.mapTo(keys) { "r:${it.id}:${it.date}" }
             shoppingItems.mapTo(keys) { "s:${it.id}:${it.dateAdded}" }
+            accounts.mapTo(keys) { "a:${it.id}:${it.name}" }
         }
         return keys
     }

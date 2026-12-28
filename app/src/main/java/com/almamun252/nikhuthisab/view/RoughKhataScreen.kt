@@ -38,6 +38,7 @@ import com.almamun252.nikhuthisab.ui.theme.DarkTint
 import com.almamun252.nikhuthisab.ui.theme.themed
 import com.almamun252.nikhuthisab.data.LanguagePreferences // 🔥 এটি যুক্ত করা হয়েছে
 import com.almamun252.nikhuthisab.model.RoughTransaction
+import com.almamun252.nikhuthisab.viewmodel.AccountViewModel
 import com.almamun252.nikhuthisab.viewmodel.RoughViewModel
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -47,7 +48,8 @@ import java.util.Locale
 @Composable
 fun RoughKhataScreen(
     navController: NavController,
-    roughViewModel: RoughViewModel = viewModel()
+    roughViewModel: RoughViewModel = viewModel(),
+    accountViewModel: AccountViewModel = viewModel()
 ) {
     val context = LocalContext.current
     val roughTransactions by roughViewModel.allRoughTransactions.collectAsState(initial = emptyList<RoughTransaction>())
@@ -55,6 +57,7 @@ fun RoughKhataScreen(
     // 🔥 কারেন্সি প্রিফারেন্স রিড করা হচ্ছে
     val currencyPreferences = remember { LanguagePreferences(context) }
     val selectedCurrency by currencyPreferences.selectedCurrency.collectAsState(initial = "৳")
+    val accounts by accountViewModel.state.collectAsState()
 
     // UI States
     var isVisible by remember { mutableStateOf(false) }
@@ -324,16 +327,31 @@ fun RoughKhataScreen(
 
         // --- Transfer Confirmation Dialog ---
         if (transferConfirmDialogItem != null) {
+            // খরচটা কোন অ্যাকাউন্ট থেকে গেছে
+            var pickedAccountId by remember { mutableStateOf<Int?>(null) }
+            val moveAccountId = pickedAccountId ?: accounts.defaultAccountId
             AlertDialog(
                 onDismissRequest = { transferConfirmDialogItem = null },
                 containerColor = AppTheme.colors.card,
                 icon = { Icon(Icons.Rounded.AccountBalanceWallet, contentDescription = null, tint = themeColor, modifier = Modifier.size(40.dp)) },
                 title = { Text(stringResource(R.string.title_move_to_main_confirm), fontWeight = FontWeight.Bold) },
-                text = { Text(stringResource(R.string.msg_move_to_main_desc, transferConfirmDialogItem?.category ?: "")) },
+                text = {
+                    Column {
+                        Text(stringResource(R.string.msg_move_to_main_desc, transferConfirmDialogItem?.category ?: ""))
+                        AccountPicker(
+                            state = accounts,
+                            selectedId = moveAccountId,
+                            label = stringResource(R.string.account_pick_expense),
+                            currency = selectedCurrency,
+                            modifier = Modifier.padding(top = 16.dp),
+                            onSelect = { pickedAccountId = it }
+                        )
+                    }
+                },
                 confirmButton = {
                     Button(
                         onClick = {
-                            roughViewModel.moveToMain(transferConfirmDialogItem!!)
+                            roughViewModel.moveToMain(transferConfirmDialogItem!!, moveAccountId)
                             transferConfirmDialogItem = null
                             Toast.makeText(context, context.getString(R.string.msg_moved_to_main_success), Toast.LENGTH_SHORT).show()
                         },

@@ -3,6 +3,7 @@ package com.almamun252.nikhuthisab.utils
 import android.content.Context
 import androidx.room.withTransaction
 import com.almamun252.nikhuthisab.data.AppDatabase
+import com.almamun252.nikhuthisab.model.Account
 import com.almamun252.nikhuthisab.model.BackupData
 import com.almamun252.nikhuthisab.model.withLegacySettlementFlag
 import com.almamun252.nikhuthisab.worker.ReminderScheduler
@@ -28,6 +29,7 @@ class BackupRestoreManager(private val context: Context) {
                 budgets = database.budgetDao().getAllBudgets().first(),
                 roughTransactions = database.roughDao().getAllRough().first(),
                 shoppingItems = database.shoppingDao().getAllItems().first(),
+                accounts = database.accountDao().getAll().first(),
                 backupTimestamp = System.currentTimeMillis()
             )
         }
@@ -50,9 +52,18 @@ class BackupRestoreManager(private val context: Context) {
                 database.budgetDao().clearAllBudgets()
                 database.roughDao().clearAllRough()
                 database.shoppingDao().clearAll()
+                database.accountDao().clearAll()
+
+                backup.accounts.forEach { database.accountDao().insert(it) }
+                database.accountDao().ensureDefault()
+                val accountIds = backup.accounts.mapTo(mutableSetOf(Account.DEFAULT_ID)) { it.id }
 
                 backup.transactions.forEach {
-                    database.transactionDao().insertTransaction(it.withLegacySettlementFlag())
+                    // 4.4.0-এর আগের ব্যাকআপে অ্যাকাউন্ট নেই, সেগুলো "ক্যাশ"-এ যাবে
+                    val accountId = if (it.accountId in accountIds) it.accountId else Account.DEFAULT_ID
+                    database.transactionDao().insertTransaction(
+                        it.withLegacySettlementFlag().copy(accountId = accountId)
+                    )
                 }
                 backup.budgets.forEach { database.budgetDao().insertBudget(it) }
                 backup.roughTransactions.forEach { database.roughDao().insertRough(it) }

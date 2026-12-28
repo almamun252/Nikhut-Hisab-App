@@ -40,12 +40,14 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.almamun252.nikhuthisab.R
+import com.almamun252.nikhuthisab.model.AccountFilter
 import com.almamun252.nikhuthisab.ui.theme.AppTheme
 import com.almamun252.nikhuthisab.ui.theme.DarkTint
 import com.almamun252.nikhuthisab.ui.theme.themed
 import com.almamun252.nikhuthisab.data.LanguagePreferences // 🔥 এটি যুক্ত করা হয়েছে
 import com.almamun252.nikhuthisab.model.DebtSettlementText
 import com.almamun252.nikhuthisab.model.Transaction
+import com.almamun252.nikhuthisab.viewmodel.AccountViewModel
 import com.almamun252.nikhuthisab.viewmodel.TransactionViewModel
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -56,10 +58,14 @@ import java.util.Locale
 @Composable
 fun DebtCreditScreen(
     navController: NavController,
-    viewModel: TransactionViewModel = viewModel()
+    viewModel: TransactionViewModel = viewModel(),
+    accountViewModel: AccountViewModel = viewModel()
 ) {
     val context = LocalContext.current
     val allTransactions by viewModel.allTransactions.collectAsState()
+    val accounts by accountViewModel.state.collectAsState()
+    // মোটের হিসাব হোমের সাথে মেলাতে শুরুতে শুধু মূল ব্যালেন্সের অ্যাকাউন্ট
+    var accountFilter by remember { mutableIntStateOf(AccountFilter.MAIN) }
 
     // 🔥 কারেন্সি প্রিফারেন্স রিড করা হচ্ছে
     val currencyPreferences = remember { LanguagePreferences(context) }
@@ -121,7 +127,7 @@ fun DebtCreditScreen(
             }
             else -> true
         }
-        searchMatch && dateMatch
+        searchMatch && dateMatch && accounts.matches(tx, accountFilter)
     }
 
     val lendings = baseFilteredList.filter { it.type == "Lending" }.sortedByDescending { it.date }
@@ -265,6 +271,8 @@ fun DebtCreditScreen(
                     }
 
                     Spacer(modifier = Modifier.height(16.dp))
+
+                    AccountFilterRow(accounts, accountFilter, Modifier.padding(bottom = 16.dp)) { accountFilter = it }
 
                     // Row 2: Total Summary Card with built-in Compact Toggle
                     Box(
@@ -431,6 +439,9 @@ fun DebtCreditScreen(
                         val isOverdue = tx.dueDate < System.currentTimeMillis() && !isSettled
                         DetailRow(icon = Icons.Rounded.EventBusy, label = stringResource(R.string.label_deadline), value = dueSdf.format(Date(tx.dueDate)), color = if (isOverdue) AppTheme.colors.danger else AppTheme.colors.textMuted)
                     }
+                    accounts.labelFor(tx)?.let {
+                        DetailRow(icon = Icons.Rounded.AccountBalanceWallet, label = stringResource(R.string.account_label), value = it, color = AppTheme.colors.textMuted)
+                    }
                     if (!tx.note.isNullOrBlank()) {
                         DetailRow(icon = Icons.Rounded.Subject, label = stringResource(R.string.label_note), value = tx.note, color = AppTheme.colors.textMuted)
                     }
@@ -524,6 +535,10 @@ fun DebtCreditScreen(
     if (showPaymentDialog != null) {
         val tx = showPaymentDialog!!
         val remaining = tx.amount - tx.settledAmount
+        // শোধের টাকা অন্য অ্যাকাউন্টেও আসতে বা যেতে পারে
+        var paymentAccountId by remember(tx.id) {
+            mutableIntStateOf(if (accounts.visible.any { it.id == tx.accountId }) tx.accountId else accounts.defaultAccountId)
+        }
 
         AlertDialog(
             onDismissRequest = { showPaymentDialog = null },
@@ -543,6 +558,14 @@ fun DebtCreditScreen(
                         // 🔥 ডাইনামিক কারেন্সি
                         leadingIcon = { Text(selectedCurrency, fontWeight = FontWeight.Bold, color = themeColor, modifier = Modifier.padding(start = 12.dp)) },
                         colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = themeColor, unfocusedBorderColor = AppTheme.colors.border)
+                    )
+                    AccountPicker(
+                        state = accounts,
+                        selectedId = paymentAccountId,
+                        label = stringResource(if (tx.type == "Lending") R.string.account_pick_income else R.string.account_pick_repay),
+                        currency = selectedCurrency,
+                        modifier = Modifier.padding(top = 16.dp),
+                        onSelect = { paymentAccountId = it }
                     )
                 }
             },
@@ -573,7 +596,9 @@ fun DebtCreditScreen(
                                 category = paymentCategoryStr,
                                 date = System.currentTimeMillis(),
                                 note = DebtSettlementText.NOTE,
-                                isDebtSettlement = true // ব্যালেন্সে দুবার গোনা ঠেকাতে
+                                isDebtSettlement = true, // ব্যালেন্সে দুবার গোনা ঠেকাতে
+                                accountId = paymentAccountId,
+                                debtId = tx.id
                             )
                             viewModel.recordRepayment(updatedTx, paymentTransaction)
 

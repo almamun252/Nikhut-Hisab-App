@@ -40,12 +40,14 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.almamun252.nikhuthisab.R
+import com.almamun252.nikhuthisab.model.AccountFilter
 import com.almamun252.nikhuthisab.ui.theme.AppTheme
 import com.almamun252.nikhuthisab.ui.theme.DarkTint
 import com.almamun252.nikhuthisab.ui.theme.themed
 import com.almamun252.nikhuthisab.data.LanguagePreferences // 🔥 এটি যুক্ত করা হয়েছে
 import com.almamun252.nikhuthisab.model.Transaction
 import com.almamun252.nikhuthisab.utils.PdfGenerator
+import com.almamun252.nikhuthisab.viewmodel.AccountViewModel
 import com.almamun252.nikhuthisab.viewmodel.TransactionViewModel
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
@@ -59,11 +61,14 @@ import kotlin.math.ceil
 @Composable
 fun TransactionsScreen(
     navController: NavController,
-    viewModel: TransactionViewModel = viewModel()
+    viewModel: TransactionViewModel = viewModel(),
+    accountViewModel: AccountViewModel = viewModel()
 ) {
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
     val allTransactions by viewModel.allTransactions.collectAsState()
+    val accounts by accountViewModel.state.collectAsState()
+    var accountFilter by remember { mutableIntStateOf(AccountFilter.ALL) }
 
     // 🔥 কারেন্সি প্রিফারেন্স রিড করা হচ্ছে
     val currencyPreferences = remember { LanguagePreferences(context) }
@@ -94,6 +99,7 @@ fun TransactionsScreen(
     var exportType by remember { mutableStateOf("All") } // All, Income, Expense, Lending, Borrowing
     var exportPeriod by remember { mutableStateOf("This Month") }
     var exportSpecificMonth by remember { mutableStateOf("") }
+    var exportAccount by remember { mutableIntStateOf(AccountFilter.ALL) }
     var exportCategory by remember { mutableStateOf("All") }
 
     var exportStartDate by remember { mutableStateOf<Long?>(null) }
@@ -121,7 +127,8 @@ fun TransactionsScreen(
         "Income" to stringResource(R.string.tab_income),
         "Expense" to stringResource(R.string.tab_expense),
         "Lending" to stringResource(R.string.tab_receivable),
-        "Borrowing" to stringResource(R.string.tab_payable)
+        "Borrowing" to stringResource(R.string.tab_payable),
+        "Transfer" to stringResource(R.string.transfer_title)
     )
 
     val monthOptions = mapOf(
@@ -161,10 +168,10 @@ fun TransactionsScreen(
             else -> true // All Time
         }
 
-        matchesType && matchesSearch && matchesMonth
+        matchesType && matchesSearch && matchesMonth && accounts.matches(tx, accountFilter)
     }.sortedByDescending { it.date }
 
-    LaunchedEffect(selectedType, selectedMonth, searchQuery) {
+    LaunchedEffect(selectedType, selectedMonth, searchQuery, accountFilter) {
         currentPage = 0
     }
 
@@ -304,12 +311,13 @@ fun TransactionsScreen(
                             tint = Color.White,
                             iconIndex = 2, // তৃতীয় বাটন
                             isGradientBg = true, // কালারফুল ব্যাকগ্রাউন্ড
-                            onClick = { showExportSheet = true }
+                            onClick = { exportAccount = accountFilter; showExportSheet = true }
                         )
                     }
                 }
 
                 Spacer(modifier = Modifier.height(16.dp))
+                AccountFilterRow(accounts, accountFilter, Modifier.padding(bottom = 12.dp)) { accountFilter = it }
 
                 // --- Dialogs for Custom Date ---
                 if (showCustomDateDialog) {
@@ -386,6 +394,12 @@ fun TransactionsScreen(
                             AllTransactionItemCard(
                                 transaction = currentItems[index],
                                 selectedCurrency = selectedCurrency, // 🔥 কারেন্সি পাস করা হলো
+                                accountName = accounts.labelFor(currentItems[index]),
+                                transferSign = when (accountFilter) {
+                                    currentItems[index].accountId -> "-"
+                                    currentItems[index].toAccountId -> "+"
+                                    else -> ""
+                                },
                                 modifier = Modifier.animateItemPlacement(tween(300)),
                                 onClick = { selectedTransaction = currentItems[index] }
                             )
@@ -427,15 +441,9 @@ fun TransactionsScreen(
                 AllTransactionDetailsSheet(
                     transaction = selectedTransaction!!,
                     selectedCurrency = selectedCurrency, // 🔥 কারেন্সি পাস করা হলো
+                    accountName = accounts.labelFor(selectedTransaction!!),
                     onEdit = {
-                        val id = selectedTransaction!!.id
-                        val route = when (selectedTransaction!!.type) {
-                            "Income" -> "add_income?transactionId=$id"
-                            "Expense" -> "add_expense?transactionId=$id"
-                            "Lending" -> "add_debt_credit?type=Lending&transactionId=$id"
-                            "Borrowing" -> "add_debt_credit?type=Borrowing&transactionId=$id"
-                            else -> "add_income?transactionId=$id"
-                        }
+                        val route = editRoute(selectedTransaction!!)
                         selectedTransaction = null
                         navController.navigate(route)
                     },
@@ -540,6 +548,13 @@ fun TransactionsScreen(
 
                         Spacer(modifier = Modifier.height(20.dp))
 
+                        if (accounts.accounts.size > 1) {
+                            Text(stringResource(R.string.account_label), modifier = Modifier.fillMaxWidth(), fontWeight = FontWeight.Bold, color = AppTheme.colors.textMuted)
+                            Spacer(modifier = Modifier.height(8.dp))
+                            AccountFilterRow(accounts, exportAccount) { exportAccount = it }
+                            Spacer(modifier = Modifier.height(20.dp))
+                        }
+
                         // 3. Category Filter
                         Text(stringResource(R.string.step_category_optional), modifier = Modifier.fillMaxWidth(), fontWeight = FontWeight.Bold, color = AppTheme.colors.textMuted)
                         Spacer(modifier = Modifier.height(8.dp))
@@ -591,7 +606,7 @@ fun TransactionsScreen(
                                             }
                                             else -> true // All Time
                                         }
-                                        typeMatch && catMatch && timeMatch
+                                        typeMatch && catMatch && timeMatch && accounts.matches(tx, exportAccount)
                                     }.sortedBy { it.date } // Chronological for PDF
 
                                     val reportIncStr = context.getString(R.string.report_income)
@@ -606,7 +621,11 @@ fun TransactionsScreen(
                                         "Lending" -> reportLenStr
                                         "Borrowing" -> reportBorStr
                                         else -> reportAllStr
-                                    } + if (exportCategory != "All") " ($exportCategory)" else ""
+                                    } + (if (exportCategory != "All") " ($exportCategory)" else "") + when (exportAccount) {
+                                        AccountFilter.ALL -> ""
+                                        AccountFilter.MAIN -> " - " + context.getString(R.string.account_filter_main)
+                                        else -> accounts.find(exportAccount)?.let { " - " + it.displayName(context) } ?: ""
+                                    }
 
                                     val dateStr = when (exportPeriod) {
                                         "This Month" -> context.getString(R.string.filter_this_month)
@@ -780,9 +799,11 @@ fun PdfOptionButton(text: String, isSelected: Boolean, color: Color, modifier: M
 // Adjusted for a slimmer, more compact look
 // ----------------------------------------------------------------------
 @Composable
-private fun AllTransactionItemCard(
+internal fun AllTransactionItemCard(
     transaction: Transaction,
     selectedCurrency: String, // 🔥 কারেন্সি প্যারামিটার
+    accountName: String? = null,
+    transferSign: String = "", // যে অ্যাকাউন্টের তালিকা, তাতে টাকা এলে "+", গেলে "-"
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
@@ -791,6 +812,7 @@ private fun AllTransactionItemCard(
         "Expense" -> Pair(Color(0xFFF43F5E), "-") // Rose
         "Borrowing" -> Pair(Color(0xFFF59E0B), "+") // Amber
         "Lending" -> Pair(Color(0xFF3B82F6), "-") // Blue
+        "Transfer" -> Pair(Color(0xFF14B8A6), transferSign)
         else -> Pair(Color.Gray, "")
     }
 
@@ -912,6 +934,11 @@ private fun AllTransactionItemCard(
                                 color = Color.White
                             )
                         }
+                        // সরানোর নামেই দুই অ্যাকাউন্ট লেখা থাকে
+                        if (accountName != null && transaction.type != "Transfer") {
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(accountName, fontSize = 11.sp, color = AppTheme.colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
                     }
                 }
 
@@ -929,11 +956,18 @@ private fun AllTransactionItemCard(
     }
 }
 
+internal fun editRoute(transaction: Transaction): String = when (transaction.type) {
+    "Expense" -> "add_expense?transactionId=${transaction.id}"
+    "Lending", "Borrowing" -> "add_debt_credit?type=${transaction.type}&transactionId=${transaction.id}"
+    else -> "add_income?transactionId=${transaction.id}"
+}
+
 // Bottom Sheet Content
 @Composable
-private fun AllTransactionDetailsSheet(
+internal fun AllTransactionDetailsSheet(
     transaction: Transaction,
     selectedCurrency: String, // 🔥 কারেন্সি প্যারামিটার
+    accountName: String? = null,
     onEdit: () -> Unit,
     onDelete: () -> Unit
 ) {
@@ -943,6 +977,7 @@ private fun AllTransactionDetailsSheet(
         "Expense" -> Triple(Color(0xFFF44336), themed(Color(0xFFFFEBEE), DarkTint.red), "-")
         "Borrowing" -> Triple(Color(0xFFF59E0B), themed(Color(0xFFFEF3C7), DarkTint.amber), "+") // হলুদ
         "Lending" -> Triple(Color(0xFF3B82F6), themed(Color(0xFFEFF6FF), DarkTint.blue), "-") // নীল
+        "Transfer" -> Triple(Color(0xFF14B8A6), themed(Color(0xFFE0F7F4), DarkTint.teal), "")
         else -> Triple(Color.Gray, AppTheme.colors.surfaceMuted, "")
     }
 
@@ -1000,6 +1035,10 @@ private fun AllTransactionDetailsSheet(
             AllTxDetailRow(icon = Icons.Rounded.CalendarToday, label = stringResource(R.string.label_date_only), value = dateString, iconTint = themeColor)
             AllTxDetailRow(icon = Icons.Rounded.Schedule, label = stringResource(R.string.label_time_only), value = timeString, iconTint = themeColor)
 
+            if (accountName != null) {
+                AllTxDetailRow(icon = Icons.Rounded.AccountBalanceWallet, label = stringResource(R.string.account_label), value = accountName, iconTint = themeColor)
+            }
+
             // Note
             val note = try { transaction.javaClass.getMethod("getNote").invoke(transaction) as? String } catch (e: Exception) { null }
             if (!note.isNullOrBlank()) {
@@ -1014,7 +1053,8 @@ private fun AllTransactionDetailsSheet(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            OutlinedButton(
+            // সরানো ভুল হলে ডিলিট করে আবার দিতে হয়, এর আলাদা এডিট ফর্ম নেই
+            if (transaction.type != "Transfer") OutlinedButton(
                 onClick = onEdit,
                 modifier = Modifier.weight(1f).height(50.dp),
                 shape = RoundedCornerShape(12.dp),
@@ -1083,6 +1123,7 @@ fun getCategoryIcon(category: String): androidx.compose.ui.graphics.vector.Image
         "ব্যবসা", "Business" -> Icons.Rounded.Store
         "ধার দিয়েছি", "পাওনা", "Lent", "Receivable" -> Icons.Rounded.Handshake
         "ধার নিয়েছি", "দেনা", "Borrowed", "Payable", "ধার/লোন", "Loan/Borrow" -> Icons.Rounded.MoneyOff
+        "টাকা সরান", "Transfer" -> Icons.Rounded.SwapHoriz
         else -> Icons.Rounded.Category
     }
 }

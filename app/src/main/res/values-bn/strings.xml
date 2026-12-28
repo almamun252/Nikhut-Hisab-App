@@ -400,4 +400,50 @@
     <string name="theme_system">ফোনের মতো</string>
     <string name="theme_light">লাইট</string>
     <string name="theme_dark">ডার্ক</string>
+
+    <!-- Accounts -->
+    <string name="account_cash">ক্যাশ</string>
+    <string name="account_bkash">বিকাশ</string>
+    <string name="account_nagad">নগদ</string>
+    <string name="account_rocket">রকেট</string>
+    <string name="account_bank">ব্যাংক</string>
+    <string name="account_business">সাইড বিজনেস</string>
+    <string name="accounts_section">অ্যাকাউন্ট ও ব্যালেন্স</string>
+    <string name="accounts_title">আমার অ্যাকাউন্ট</string>
+    <string name="accounts_desc">ক্যাশ, বিকাশ, ব্যাংক, ব্যবসা যোগ বা এডিট করুন</string>
+    <string name="accounts_see_all">সব দেখুন</string>
+    <string name="accounts_intro">বিকাশ, নগদ, ব্যাংক বা আলাদা ব্যবসার জন্য অ্যাকাউন্ট যোগ করুন। আগের সব হিসাব ক্যাশে আছে।</string>
+    <string name="account_label">অ্যাকাউন্ট</string>
+    <string name="account_add">নতুন অ্যাকাউন্ট</string>
+    <string name="account_add_short">যোগ করুন</string>
+    <string name="account_edit">অ্যাকাউন্ট এডিট</string>
+    <string name="account_name">অ্যাকাউন্টের নাম</string>
+    <string name="account_opening">শুরুর টাকা</string>
+    <string name="account_opening_hint">এই টাকা ক্যাশের হিসাবে আগে থেকেই ধরা থাকলে খালি রাখুন, পরে \"টাকা সরান\" দিয়ে আনুন।</string>
+    <string name="account_include">মূল ব্যালেন্সে যোগ হবে</string>
+    <string name="account_in_main">মূল ব্যালেন্সে আছে</string>
+    <string name="account_not_in_main">মূল ব্যালেন্সে নেই</string>
+    <string name="account_hide">লুকান</string>
+    <string name="account_unhide">আবার দেখান</string>
+    <string name="account_hidden">লুকানো আছে</string>
+    <string name="account_filter_all">সব অ্যাকাউন্ট</string>
+    <string name="account_filter_main">মূল হিসাব</string>
+    <string name="account_pick_income">টাকা কোথায় এলো?</string>
+    <string name="account_pick_expense">কোথা থেকে খরচ?</string>
+    <string name="account_pick_lending">কোথা থেকে দিলেন?</string>
+    <string name="account_pick_borrowing">টাকা কোথায় রাখলেন?</string>
+    <string name="account_pick_repay">কোথা থেকে শোধ করছেন?</string>
+    <string name="transfer_title">টাকা সরান</string>
+    <string name="transfer_from">কোথা থেকে</string>
+    <string name="transfer_to">কোথায়</string>
+    <string name="transfer_note">এটা আয় বা ব্যয় হিসেবে ধরা হবে না।</string>
+    <string name="main_balance_title">মূল ব্যালেন্স</string>
+    <string name="main_balance_setting">মূল ব্যালেন্সে কোনগুলো যোগ হবে</string>
+    <string name="main_balance_show">সব মিলিয়ে মূল ব্যালেন্স দেখাও</string>
+    <string name="main_balance_choose">যেগুলোতে টিক দেবেন, সেগুলো মিলে মূল ব্যালেন্স হবে:</string>
+    <string name="main_balance_note">মোট আয়, ব্যয়, পাওনা, ঋণ ও বাজেটও শুধু টিক দেওয়া অ্যাকাউন্ট থেকে হিসাব হবে। কোনো লেনদেন মুছবে না।</string>
+    <string name="main_balance_made_of">মূল ব্যালেন্স = %1$s</string>
+    <string name="main_totals_made_of">মোট আয়-ব্যয় = %1$s</string>
+    <string name="main_balance_none">কোনো অ্যাকাউন্ট বাছা নেই</string>
+    <string name="main_balance_off">মূল ব্যালেন্স দেখানো বন্ধ আছে</string>
 </resources>

@@ -47,6 +47,7 @@ import com.almamun252.nikhuthisab.ui.theme.DarkTint
 import com.almamun252.nikhuthisab.ui.theme.themed
 import com.almamun252.nikhuthisab.data.LanguagePreferences // 🔥 এটি যুক্ত করা হয়েছে
 import com.almamun252.nikhuthisab.model.Transaction
+import com.almamun252.nikhuthisab.viewmodel.AccountViewModel
 import com.almamun252.nikhuthisab.viewmodel.TransactionViewModel
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -59,7 +60,8 @@ fun AddTransactionScreen(
     navController: NavController,
     isIncome: Boolean = false,
     transactionId: Int? = null,
-    viewModel: TransactionViewModel = viewModel()
+    viewModel: TransactionViewModel = viewModel(),
+    accountViewModel: AccountViewModel = viewModel()
 ) {
     val context = LocalContext.current
 
@@ -77,7 +79,12 @@ fun AddTransactionScreen(
         isVisible = true
     }
 
+    val accounts by accountViewModel.state.collectAsState()
     val existingTransaction = transactions.find { it.id == transactionId }
+
+    // কোন অ্যাকাউন্ট: নিজে বাছলে সেটা, এডিটে আগেরটা, নতুন হলে শেষবার যেটা ব্যবহার হয়েছে
+    var pickedAccountId by remember { mutableStateOf<Int?>(null) }
+    val accountId = pickedAccountId ?: existingTransaction?.accountId ?: accounts.defaultAccountId
 
     var amount by remember { mutableStateOf("") }
     var title by remember { mutableStateOf("") }
@@ -241,6 +248,17 @@ fun AddTransactionScreen(
 
                 // --- Form Fields ---
                 Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+
+                    // পুরোনো ধার শোধের এন্ট্রির টাকা ধারের অ্যাকাউন্টেই ধরা থাকে, তাই সেখানে বাছার কিছু নেই
+                    if (existingTransaction?.isDebtSettlement != true || existingTransaction.debtId != null) {
+                        AccountPicker(
+                        state = accounts,
+                        selectedId = accountId,
+                        label = stringResource(if (isIncome) R.string.account_pick_income else R.string.account_pick_expense),
+                        currency = selectedCurrency,
+                        onSelect = { pickedAccountId = it }
+                    )
+                    }
 
                     // --- নগদ নাকি ধারে খরচ? ---
                     if (!isIncome && transactionId == null) {
@@ -477,6 +495,7 @@ fun AddTransactionScreen(
                             category = category.ifEmpty { catOtherStr },
                             date = selectedDateMillis,
                             note = note.trim().ifEmpty { null },
+                            accountId = accountId,
                             updatedAt = System.currentTimeMillis()
                         )
 
@@ -486,6 +505,7 @@ fun AddTransactionScreen(
                         } else {
                             // ১. মূল খরচ বা আয় সেভ করা
                             viewModel.insertTransaction(transaction)
+                            accountViewModel.rememberLastAccount(accountId)
 
                             // ২. যদি ধারে খরচ হয়, তাহলে দ্বিতীয় একটি 'ঋণ' এন্ট্রি সেভ করা (ডাবল এন্ট্রি লজিক)
                             if (!isIncome && isBorrowedExpense) {
@@ -498,7 +518,8 @@ fun AddTransactionScreen(
                                     category = context.getString(R.string.cat_loan),
                                     date = selectedDateMillis,
                                     note = context.getString(R.string.borrowed_expense_note, borrowTitleContext),
-                                    dueDate = dueDateMillis // ডেডলাইন যুক্ত করা হলো
+                                    dueDate = dueDateMillis, // ডেডলাইন যুক্ত করা হলো
+                                    accountId = accountId // খরচের সাথে মিলে অ্যাকাউন্টের টাকা একই থাকে
                                 )
                                 viewModel.insertTransaction(borrowingTx)
                             }

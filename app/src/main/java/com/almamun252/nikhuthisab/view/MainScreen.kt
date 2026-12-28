@@ -250,6 +250,15 @@ fun MainScreen(
                 composable(BottomNavItem.Profile.route) {
                     ProfileScreen(navController = navController, onLogout = onLogout)
                 }
+                composable("accounts") {
+                    AccountsScreen(navController = navController)
+                }
+                composable(
+                    route = "account_detail/{accountId}",
+                    arguments = listOf(navArgument("accountId") { type = NavType.IntType })
+                ) { backStackEntry ->
+                    AccountDetailScreen(navController = navController, accountId = backStackEntry.arguments?.getInt("accountId") ?: 0)
+                }
                 composable("income_expense") {
                     IncomeExpenseScreen(navController = navController)
                 }

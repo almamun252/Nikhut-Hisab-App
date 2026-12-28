@@ -24,9 +24,6 @@ class TransactionViewModel(application: Application) : AndroidViewModel(applicat
     // ইন-অ্যাপ নোটিফিকেশনের জন্য আসন্ন রিমাইন্ডারগুলোর লিস্ট
     val upcomingReminders: StateFlow<List<Transaction>>
 
-    // বর্তমান ব্যালেন্স (Total Balance) এর StateFlow
-    val currentBalance: StateFlow<Double>
-
     init {
         // ডেটাবেস এবং ডাও (Dao) ইনিশিয়ালাইজ করা হচ্ছে
         val transactionDao = AppDatabase.getDatabase(application).transactionDao()
@@ -37,13 +34,6 @@ class TransactionViewModel(application: Application) : AndroidViewModel(applicat
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = emptyList()
-        )
-
-        // বর্তমান ব্যালেন্সটি ডাও থেকে সরাসরি নিয়ে আসা হচ্ছে
-        currentBalance = transactionDao.getCurrentBalance().stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5000),
-            initialValue = 0.0
         )
 
         // ৩ দিনের মধ্যে যেসব ডেডলাইন আছে বা পার হয়ে গেছে, সেগুলো ফিল্টার করা

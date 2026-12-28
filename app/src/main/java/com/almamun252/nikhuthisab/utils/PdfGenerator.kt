@@ -51,6 +51,9 @@ object PdfGenerator {
         val lblAmount = context.getString(R.string.label_amount_header)
         val strIncome = context.getString(R.string.tab_income)
         val strExpense = context.getString(R.string.tab_expense)
+        val strLending = context.getString(R.string.tab_receivable)
+        val strBorrowing = context.getString(R.string.tab_payable)
+        val strTransfer = context.getString(R.string.transfer_title)
         val lblChart = context.getString(R.string.label_income_expense_chart)
         val lblTop5 = context.getString(R.string.label_top_5_expenses)
         val lblGeneratedBy = context.getString(R.string.label_generated_by)
@@ -158,11 +161,18 @@ object PdfGenerator {
             }
 
             val dateStr = sdf.format(Date(tx.date))
-            val typeStr = if (tx.type == "Income") strIncome else strExpense
-            val amountStr = if (tx.type == "Income") "+ ৳${tx.amount.toInt()}" else "- ৳${tx.amount.toInt()}"
+            val typeStr = when (tx.type) {
+                "Income" -> strIncome
+                "Expense" -> strExpense
+                "Lending" -> strLending
+                "Borrowing" -> strBorrowing
+                else -> strTransfer
+            }
+            val moneyIn = tx.type == "Income" || tx.type == "Borrowing"
+            val amountStr = (if (tx.type == "Transfer") "" else if (moneyIn) "+ " else "- ") + "৳${tx.amount.toInt()}"
 
             // Text color based on type
-            textPaint.color = if (tx.type == "Income") Color.rgb(76, 175, 80) else Color.rgb(244, 67, 54)
+            textPaint.color = if (tx.type == "Transfer") Color.DKGRAY else if (moneyIn) Color.rgb(76, 175, 80) else Color.rgb(244, 67, 54)
 
             // Draw Row Data
             canvas.drawText(dateStr, tableMargin + 10f, currentY, Paint().apply { textSize = 12f; color = Color.DKGRAY })

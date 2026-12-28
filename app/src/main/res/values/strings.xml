@@ -386,4 +386,50 @@
     <string name="theme_system">Same as phone</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
+
+    <!-- Accounts -->
+    <string name="account_cash">Cash</string>
+    <string name="account_bkash">bKash</string>
+    <string name="account_nagad">Nagad</string>
+    <string name="account_rocket">Rocket</string>
+    <string name="account_bank">Bank</string>
+    <string name="account_business">Side business</string>
+    <string name="accounts_section">Accounts and balance</string>
+    <string name="accounts_title">My accounts</string>
+    <string name="accounts_desc">Add or edit cash, bKash, bank, business</string>
+    <string name="accounts_see_all">See all</string>
+    <string name="accounts_intro">Add accounts for bKash, Nagad, a bank or a separate business. All your earlier records are in Cash.</string>
+    <string name="account_label">Account</string>
+    <string name="account_add">New account</string>
+    <string name="account_add_short">Add</string>
+    <string name="account_edit">Edit account</string>
+    <string name="account_name">Account name</string>
+    <string name="account_opening">Opening money</string>
+    <string name="account_opening_hint">If this money is already counted in Cash, leave this empty and use \"Transfer\" afterwards.</string>
+    <string name="account_include">Add to main balance</string>
+    <string name="account_in_main">In main balance</string>
+    <string name="account_not_in_main">Not in main balance</string>
+    <string name="account_hide">Hide</string>
+    <string name="account_unhide">Show again</string>
+    <string name="account_hidden">Hidden</string>
+    <string name="account_filter_all">All accounts</string>
+    <string name="account_filter_main">Main</string>
+    <string name="account_pick_income">Where did the money go in?</string>
+    <string name="account_pick_expense">Paid from</string>
+    <string name="account_pick_lending">Lent from</string>
+    <string name="account_pick_borrowing">Where did you put the money?</string>
+    <string name="account_pick_repay">Repay from</string>
+    <string name="transfer_title">Transfer</string>
+    <string name="transfer_from">From</string>
+    <string name="transfer_to">To</string>
+    <string name="transfer_note">This does not count as income or expense.</string>
+    <string name="main_balance_title">Main balance</string>
+    <string name="main_balance_setting">What the main balance includes</string>
+    <string name="main_balance_show">Show a combined main balance</string>
+    <string name="main_balance_choose">The accounts you tick make up the main balance:</string>
+    <string name="main_balance_note">Total income, expense, receivable, loan and budgets also use only the ticked accounts. No records are deleted.</string>
+    <string name="main_balance_made_of">Main balance = %1$s</string>
+    <string name="main_totals_made_of">Income and expense totals = %1$s</string>
+    <string name="main_balance_none">No account selected</string>
+    <string name="main_balance_off">Main balance is turned off</string>
 </resources>

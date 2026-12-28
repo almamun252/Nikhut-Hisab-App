@@ -52,7 +52,7 @@ class ShoppingViewModel(application: Application) : AndroidViewModel(application
     }
 
     // 🔥 মূল হিসাবে পাঠানো (Transfer to Main)
-    fun moveToMain(item: ShoppingItem, category: String) = viewModelScope.launch {
+    fun moveToMain(item: ShoppingItem, category: String, accountId: Int) = viewModelScope.launch {
         val finalTitle = if (item.note.isNotBlank()) "${item.name} (${item.note})" else item.name
 
         val mainExpense = Transaction(
@@ -60,6 +60,7 @@ class ShoppingViewModel(application: Application) : AndroidViewModel(application
             amount = item.actualPrice,
             category = category,
             type = "Expense",
+            accountId = accountId,
             date = System.currentTimeMillis()
         )
 

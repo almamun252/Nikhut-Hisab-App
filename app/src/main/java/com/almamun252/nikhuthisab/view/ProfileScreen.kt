@@ -44,6 +44,7 @@ import com.almamun252.nikhuthisab.ui.theme.AppTheme
 import com.almamun252.nikhuthisab.ui.theme.themed
 import com.almamun252.nikhuthisab.data.CurrencyManager // 🔥 নতুন ইম্পোর্ট
 import com.almamun252.nikhuthisab.data.LanguagePreferences
+import com.almamun252.nikhuthisab.viewmodel.AccountViewModel
 import com.almamun252.nikhuthisab.viewmodel.AuthViewModel
 import com.almamun252.nikhuthisab.viewmodel.ProfileViewModel
 import com.google.android.gms.auth.api.signin.GoogleSignIn
@@ -59,6 +60,7 @@ fun ProfileScreen(
     navController: NavController,
     viewModel: ProfileViewModel = viewModel(),
     authViewModel: AuthViewModel = viewModel(),
+    accountViewModel: AccountViewModel = viewModel(),
     onLogout: () -> Unit = {}
 ) {
     val context = LocalContext.current
@@ -87,6 +89,18 @@ fun ProfileScreen(
     val themePreferences = ThemePreferences.get(context)
     val themeMode by themePreferences.mode.collectAsState()
     var showThemeDialog by remember { mutableStateOf(false) }
+
+    val accounts by accountViewModel.state.collectAsState()
+    var showMainBalanceDialog by remember { mutableStateOf(false) }
+    if (showMainBalanceDialog) {
+        MainBalanceDialog(
+            state = accounts,
+            currency = currentCurrency,
+            onShowChange = accountViewModel::setShowMainBalance,
+            onAccountChange = { accountViewModel.save(it) },
+            onDismiss = { showMainBalanceDialog = false }
+        )
+    }
 
     val scrollState = rememberScrollState()
 
@@ -194,6 +208,31 @@ fun ProfileScreen(
             }
         }
 
+        Spacer(modifier = Modifier.height(24.dp))
+
+        // --- অ্যাকাউন্ট সেকশন ---
+        Text(
+            text = stringResource(R.string.accounts_section),
+            modifier = Modifier.align(Alignment.Start).padding(start = 8.dp, bottom = 12.dp),
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Bold,
+            color = AppTheme.colors.textSecondary
+        )
+        SettingsItem(
+            title = stringResource(R.string.accounts_title),
+            subtitle = stringResource(R.string.accounts_desc),
+            icon = Icons.Rounded.AccountBalanceWallet,
+            iconColor = Color(0xFF14B8A6),
+            onClick = { navController.navigate("accounts") }
+        )
+        Spacer(modifier = Modifier.height(12.dp))
+        SettingsItem(
+            title = stringResource(R.string.main_balance_setting),
+            subtitle = if (accounts.showMainBalance) mainAccountNames(accounts) else stringResource(R.string.main_balance_off),
+            icon = Icons.Rounded.Checklist,
+            iconColor = Color(0xFFF59E0B),
+            onClick = { showMainBalanceDialog = true }
+        )
         Spacer(modifier = Modifier.height(24.dp))
 
         // --- ব্যাকআপ এবং সেটিংস সেকশন ---

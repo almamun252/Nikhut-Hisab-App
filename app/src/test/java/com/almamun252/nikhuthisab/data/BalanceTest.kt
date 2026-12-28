@@ -4,7 +4,9 @@ import android.app.Application
 import android.database.sqlite.SQLiteDatabase
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import com.almamun252.nikhuthisab.model.Account
 import com.almamun252.nikhuthisab.model.DebtSettlementText
+import com.almamun252.nikhuthisab.model.accountBalances
 import com.almamun252.nikhuthisab.savedTransactions
 import com.almamun252.nikhuthisab.tx
 import kotlinx.coroutines.flow.first
@@ -25,7 +27,7 @@ class BalanceTest {
         try { runBlocking { block(db.transactionDao()) } } finally { db.close() }
     }
 
-    private suspend fun TransactionDao.balance() = getCurrentBalance().first()
+    private suspend fun TransactionDao.balance() = getAllTransactions().first().let { accountBalances(listOf(Account(id = 1)), it).values.sum() }
 
     @Test fun emptyLedgerIsZero() = withDb { assertEquals(0.0, it.balance(), 0.0) }
 
@@ -85,11 +87,14 @@ class BalanceTest {
         }
 
         val db = Room.databaseBuilder(app, AppDatabase::class.java, name)
-            .addMigrations(AppDatabase.MIGRATION_6_7).build()
+            .addMigrations(AppDatabase.MIGRATION_6_7, AppDatabase.MIGRATION_7_8).build()
         try {
             val saved = db.savedTransactions()
             assertEquals(6, saved.size)
             assertEquals(listOf(400.0, 600.0), saved.filter { it.isDebtSettlement }.map { it.amount }.sorted())
+            // Everything recorded before accounts existed belongs to Cash
+            assertEquals(setOf(Account.DEFAULT_ID), saved.map { it.accountId }.toSet())
+            assertEquals(listOf(Account(id = 1)), runBlocking { db.accountDao().getAll().first() })
             assertEquals(4950.0, runBlocking { db.transactionDao().balance() }, 0.0)
         } finally { db.close() }
     }

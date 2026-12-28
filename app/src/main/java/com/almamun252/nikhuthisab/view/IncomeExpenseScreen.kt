@@ -36,11 +36,13 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.almamun252.nikhuthisab.R
+import com.almamun252.nikhuthisab.model.AccountFilter
 import com.almamun252.nikhuthisab.ui.theme.AppTheme
 import com.almamun252.nikhuthisab.ui.theme.DarkTint
 import com.almamun252.nikhuthisab.ui.theme.themed
 import com.almamun252.nikhuthisab.data.LanguagePreferences // 🔥 এটি যুক্ত করা হয়েছে
 import com.almamun252.nikhuthisab.model.Transaction
+import com.almamun252.nikhuthisab.viewmodel.AccountViewModel
 import com.almamun252.nikhuthisab.viewmodel.TransactionViewModel
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -51,10 +53,14 @@ import java.util.Locale
 @Composable
 fun IncomeExpenseScreen(
     navController: NavController,
-    viewModel: TransactionViewModel = viewModel()
+    viewModel: TransactionViewModel = viewModel(),
+    accountViewModel: AccountViewModel = viewModel()
 ) {
     val context = LocalContext.current
     val allTransactions by viewModel.allTransactions.collectAsState()
+    val accounts by accountViewModel.state.collectAsState()
+    // মোটের হিসাব হোমের সাথে মেলাতে শুরুতে শুধু মূল ব্যালেন্সের অ্যাকাউন্ট
+    var accountFilter by remember { mutableIntStateOf(AccountFilter.MAIN) }
 
     // 🔥 কারেন্সি প্রিফারেন্স রিড করা হচ্ছে
     val currencyPreferences = remember { LanguagePreferences(context) }
@@ -116,7 +122,7 @@ fun IncomeExpenseScreen(
             }
             else -> true
         }
-        searchMatch && dateMatch
+        searchMatch && dateMatch && accounts.matches(tx, accountFilter)
     }
 
     val incomes = baseFilteredList.filter { it.type == "Income" }.sortedByDescending { it.date }
@@ -251,6 +257,8 @@ fun IncomeExpenseScreen(
                     }
 
                     Spacer(modifier = Modifier.height(16.dp))
+
+                    AccountFilterRow(accounts, accountFilter, Modifier.padding(bottom = 16.dp)) { accountFilter = it }
 
                     // Row 2: Total Summary Card with built-in Toggle
                     Box(
@@ -486,6 +494,10 @@ fun IncomeExpenseScreen(
                     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                         IncomeExpenseDetailRow(icon = Icons.Rounded.Category, label = stringResource(R.string.label_category), value = tx.category, color = themeColor)
                         IncomeExpenseDetailRow(icon = Icons.Rounded.CalendarToday, label = stringResource(R.string.label_date_time), value = sdf.format(Date(tx.date)), color = AppTheme.colors.textMuted)
+
+                        accounts.labelFor(tx)?.let {
+                            IncomeExpenseDetailRow(icon = Icons.Rounded.AccountBalanceWallet, label = stringResource(R.string.account_label), value = it, color = AppTheme.colors.textMuted)
+                        }
 
                         val noteStr = try { tx.javaClass.getMethod("getNote").invoke(tx) as? String } catch (e: Exception) { null }
                         if (!noteStr.isNullOrBlank()) {

@@ -49,7 +49,9 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.almamun252.nikhuthisab.R // আপনার অ্যাপের রিসোর্স ফোল্ডার
+import com.almamun252.nikhuthisab.model.AccountsState
 import com.almamun252.nikhuthisab.model.Transaction
+import com.almamun252.nikhuthisab.viewmodel.AccountViewModel
 import com.almamun252.nikhuthisab.viewmodel.TransactionViewModel
 import kotlinx.coroutines.delay
 import java.text.SimpleDateFormat
@@ -65,11 +67,11 @@ import com.almamun252.nikhuthisab.data.LanguagePreferences
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeScreen(navController: NavController, viewModel: TransactionViewModel = viewModel()) {
+fun HomeScreen(navController: NavController, viewModel: TransactionViewModel = viewModel(), accountViewModel: AccountViewModel = viewModel()) {
 
     val context = LocalContext.current
     val allTransactions by viewModel.allTransactions.collectAsState()
-    val dbBalance by viewModel.currentBalance.collectAsState()
+    val accounts by accountViewModel.state.collectAsState()
 
     var isVisible by remember { mutableStateOf(false) }
 
@@ -94,7 +96,10 @@ fun HomeScreen(navController: NavController, viewModel: TransactionViewModel = v
     var customStartDate by remember { mutableStateOf<Long?>(null) }
     var customEndDate by remember { mutableStateOf<Long?>(null) }
 
-    val filteredTransactions = allTransactions.filter { tx: Transaction ->
+    // সামারির সব সংখ্যা শুধু মূল ব্যালেন্সে টিক দেওয়া অ্যাকাউন্ট থেকে
+    val mainTransactions = allTransactions.filter { accounts.isInMain(it) }
+
+    val periodTransactions = allTransactions.filter { tx: Transaction ->
         val cal = Calendar.getInstance().apply { timeInMillis = tx.date }
         val txMonth = cal.get(Calendar.MONTH)
         val txYear = cal.get(Calendar.YEAR)
@@ -124,18 +129,20 @@ fun HomeScreen(navController: NavController, viewModel: TransactionViewModel = v
         }
     }
 
+    val filteredTransactions = periodTransactions.filter { accounts.isInMain(it) }
+
     // ফিল্টার করা নির্দিষ্ট সময়ের আয়-ব্যয়
     val totalIncome = filteredTransactions.filter { it.type == "Income" }.map { it.amount }.sum().toFloat()
     val totalExpense = filteredTransactions.filter { it.type == "Expense" }.map { it.amount }.sum().toFloat()
 
-    val globalBorrowing = allTransactions.filter { it.type == "Borrowing" }.map { it.amount }.sum().toFloat()
-    val globalLending = allTransactions.filter { it.type == "Lending" }.map { it.amount }.sum().toFloat()
+    val globalBorrowing = mainTransactions.filter { it.type == "Borrowing" }.map { it.amount }.sum().toFloat()
+    val globalLending = mainTransactions.filter { it.type == "Lending" }.map { it.amount }.sum().toFloat()
 
-    val globalBorrowingSettled = allTransactions.filter { it.type == "Borrowing" }.map { it.settledAmount }.sum().toFloat()
-    val globalLendingSettled = allTransactions.filter { it.type == "Lending" }.map { it.settledAmount }.sum().toFloat()
+    val globalBorrowingSettled = mainTransactions.filter { it.type == "Borrowing" }.map { it.settledAmount }.sum().toFloat()
+    val globalLendingSettled = mainTransactions.filter { it.type == "Lending" }.map { it.settledAmount }.sum().toFloat()
 
-    // বর্তমান ক্যাশ ব্যালেন্স (আয়-ব্যয় ও দেনা-পাওনা মিলিয়ে ডাটাবেস থেকেই আসে)
-    val balance = dbBalance.toFloat()
+    // বর্তমান ক্যাশ ব্যালেন্স (আয়-ব্যয় ও দেনা-পাওনা মিলিয়ে, টিক দেওয়া অ্যাকাউন্টগুলোর যোগফল)
+    val balance = accounts.mainBalance.toFloat()
 
     // রিয়েল-টাইম পাওনা এবং দেনা
     val realReceivable = globalLending - globalLendingSettled
@@ -301,7 +308,7 @@ fun HomeScreen(navController: NavController, viewModel: TransactionViewModel = v
                         .padding(horizontal = 4.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    CustomUnevenPieChart(income = totalIncome, expense = totalExpense, balance = balance)
+                    CustomUnevenPieChart(income = totalIncome, expense = totalExpense, balance = if (accounts.showMainBalance) balance else 0f)
                 }
 
                 Spacer(modifier = Modifier.height(16.dp))
@@ -316,10 +323,18 @@ fun HomeScreen(navController: NavController, viewModel: TransactionViewModel = v
             FinancialSummarySection(
                 totalIncome = totalIncome,
                 totalExpense = totalExpense,
-                balance = balance,
+                balance = if (accounts.showMainBalance) balance else null,
                 realReceivable = realReceivable,
                 realPayable = realPayable,
                 selectedCurrency = selectedCurrency
+            )
+
+            Spacer(modifier = Modifier.height(20.dp))
+            AccountsSection(
+                state = accounts,
+                currency = selectedCurrency,
+                onAccountClick = { navController.navigate("account_detail/${it.id}") },
+                onManageClick = { navController.navigate("accounts") }
             )
 
             if (allTransactions.isNotEmpty()) {
@@ -331,7 +346,7 @@ fun HomeScreen(navController: NavController, viewModel: TransactionViewModel = v
             TopExpensesSection(filteredTransactions, selectedCurrency)
             Spacer(modifier = Modifier.height(40.dp))
             // 🔥 কারেন্সি পাস করা হয়েছে
-            RecentTransactionsSection(filteredTransactions, selectedCurrency)
+            RecentTransactionsSection(periodTransactions, selectedCurrency, accounts)
             Spacer(modifier = Modifier.height(80.dp))
         }
     }
@@ -344,17 +359,17 @@ data class SummaryCardItem(val title: String, val amount: Float, val color: Colo
 fun FinancialSummarySection(
     totalIncome: Float,
     totalExpense: Float,
-    balance: Float,
+    balance: Float?, // null হলে মূল ব্যালেন্স দেখানো হয় না
     realReceivable: Float,
     realPayable: Float,
     selectedCurrency: String
 ) {
     var expanded by remember { mutableStateOf(false) }
 
-    val summaryItems = listOf(
+    val summaryItems = listOfNotNull(
         SummaryCardItem(stringResource(R.string.label_total_income), totalIncome, Color(0xFFFFCA28)),
         SummaryCardItem(stringResource(R.string.label_total_expense), totalExpense, Color(0xFFFF7043)),
-        SummaryCardItem(stringResource(R.string.label_current_balance), balance, Color(0xFF26C6DA)),
+        balance?.let { SummaryCardItem(stringResource(R.string.label_current_balance), it, Color(0xFF26C6DA)) },
         SummaryCardItem(stringResource(R.string.label_total_receivable), realReceivable, Color(0xFF10B981)),
         SummaryCardItem(stringResource(R.string.label_total_loan), realPayable, Color(0xFFF43F5E))
     )
@@ -834,7 +849,7 @@ fun CustomVerticalBar(
     }
 }
 @Composable
-fun RecentTransactionsSection(transactions: List<Transaction>,selectedCurrency: String) {
+fun RecentTransactionsSection(transactions: List<Transaction>, selectedCurrency: String, accounts: AccountsState) {
     // স্ট্রিং রিসোর্স থেকে মানগুলো নিয়ে ভ্যারিয়েবলে রাখা হলো
     val filterAll = stringResource(R.string.filter_all)
     val filterIncome = stringResource(R.string.tab_income)
@@ -903,7 +918,7 @@ fun RecentTransactionsSection(transactions: List<Transaction>,selectedCurrency: 
             ) {
                 filteredTransactions.forEach { transaction ->
                     key(transaction.id) {
-                        RecentTransactionCard(transaction,selectedCurrency)
+                        RecentTransactionCard(transaction, selectedCurrency, accounts.labelFor(transaction))
                     }
                 }
             }
@@ -912,13 +927,14 @@ fun RecentTransactionsSection(transactions: List<Transaction>,selectedCurrency: 
 }
 
 @Composable
-fun RecentTransactionCard(transaction: Transaction,selectedCurrency: String) {
+fun RecentTransactionCard(transaction: Transaction, selectedCurrency: String, accountName: String? = null) {
 
     val (themeColor, amountPrefix) = when (transaction.type) {
         "Income" -> Pair(Color(0xFF10B981), "+")
         "Expense" -> Pair(Color(0xFFF43F5E), "-")
         "Borrowing" -> Pair(Color(0xFFF59E0B), "+")
         "Lending" -> Pair(Color(0xFF3B82F6), "-")
+        "Transfer" -> Pair(Color(0xFF14B8A6), "")
         else -> Pair(Color.Gray, "")
     }
 
@@ -1030,6 +1046,10 @@ fun RecentTransactionCard(transaction: Transaction,selectedCurrency: String) {
                                 fontWeight = FontWeight.Bold,
                                 color = Color.White
                             )
+                        }
+                        if (accountName != null && transaction.type != "Transfer") {
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(accountName, fontSize = 11.sp, color = AppTheme.colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
                 }
