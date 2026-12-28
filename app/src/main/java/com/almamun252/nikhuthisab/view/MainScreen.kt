@@ -250,6 +250,9 @@ fun MainScreen(
                 composable(BottomNavItem.Profile.route) {
                     ProfileScreen(navController = navController, onLogout = onLogout)
                 }
+                composable("categories") {
+                    CategoriesScreen(navController = navController)
+                }
                 composable("accounts") {
                     AccountsScreen(navController = navController)
                 }

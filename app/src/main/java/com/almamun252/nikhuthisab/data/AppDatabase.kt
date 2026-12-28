@@ -8,19 +8,21 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.almamun252.nikhuthisab.model.Account
 import com.almamun252.nikhuthisab.model.Budget
+import com.almamun252.nikhuthisab.model.CustomCategory
 import com.almamun252.nikhuthisab.model.DebtSettlementText
 import com.almamun252.nikhuthisab.model.RoughTransaction
 import com.almamun252.nikhuthisab.model.ShoppingItem
 import com.almamun252.nikhuthisab.model.Transaction
 
-// ভার্সন 8 করা হলো
-@Database(entities = [Transaction::class, Budget::class, RoughTransaction::class, ShoppingItem::class, Account::class], version = 8, exportSchema = false)
+// ভার্সন 9 করা হলো
+@Database(entities = [Transaction::class, Budget::class, RoughTransaction::class, ShoppingItem::class, Account::class, CustomCategory::class], version = 9, exportSchema = false)
 abstract class AppDatabase : RoomDatabase() {
 
     abstract fun transactionDao(): TransactionDao
     abstract fun budgetDao(): BudgetDao
     abstract fun roughDao(): RoughDao
     abstract fun accountDao(): AccountDao
+    abstract fun categoryDao(): CategoryDao
     abstract fun shoppingDao(): ShoppingDao // নতুন ডাও যুক্ত করা হলো
 
     companion object {
@@ -147,6 +149,22 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        // মাইগ্রেশন (৮ থেকে ৯) - নিজের বানানো ক্যাটাগরি
+        val MIGRATION_8_9 = object : Migration(8, 9) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `custom_categories` (
+                        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        `name` TEXT NOT NULL,
+                        `isIncome` INTEGER NOT NULL,
+                        `isHidden` INTEGER NOT NULL
+                    )
+                    """.trimIndent()
+                )
+            }
+        }
+
         // নতুন ইনস্টলে "ক্যাশ" অ্যাকাউন্ট তৈরি করা
         val CREATE_DEFAULT_ACCOUNT = object : Callback() {
             override fun onCreate(db: SupportSQLiteDatabase) = db.execSQL(Account.INSERT_DEFAULT_SQL)
@@ -160,8 +178,8 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "nikhut_hisab_database"
                 )
-                    // এখানে নতুন MIGRATION_7_8 যুক্ত করা হলো
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8)
+                    // এখানে নতুন MIGRATION_8_9 যুক্ত করা হলো
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9)
                     .addCallback(CREATE_DEFAULT_ACCOUNT)
                     .build()
                 INSTANCE = instance

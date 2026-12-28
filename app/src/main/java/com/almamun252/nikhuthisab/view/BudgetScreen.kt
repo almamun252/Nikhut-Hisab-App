@@ -41,7 +41,9 @@ import com.almamun252.nikhuthisab.ui.theme.themed
 import com.almamun252.nikhuthisab.data.LanguagePreferences // 🔥 এটি যুক্ত করা হয়েছে
 import com.almamun252.nikhuthisab.model.Budget
 import com.almamun252.nikhuthisab.viewmodel.BudgetViewModel
+import com.almamun252.nikhuthisab.model.categoryOptions
 import com.almamun252.nikhuthisab.viewmodel.AccountViewModel
+import com.almamun252.nikhuthisab.viewmodel.CategoryViewModel
 import com.almamun252.nikhuthisab.viewmodel.TransactionViewModel
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -54,7 +56,8 @@ fun BudgetScreen(
     navController: NavController,
     budgetViewModel: BudgetViewModel = viewModel(),
     transactionViewModel: TransactionViewModel = viewModel(), // খরচের হিসাব আনার জন্য
-    accountViewModel: AccountViewModel = viewModel()
+    accountViewModel: AccountViewModel = viewModel(),
+    categoryViewModel: CategoryViewModel = viewModel()
 ) {
     val context = LocalContext.current
 
@@ -94,16 +97,9 @@ fun BudgetScreen(
     var categoryExpanded by remember { mutableStateOf(false) }
 
     // ক্যাটাগরিগুলো ডাইনামিক করা হলো
-    val availableCategories = listOf(
-        stringResource(R.string.cat_food),
-        stringResource(R.string.cat_transport),
-        stringResource(R.string.cat_rent),
-        stringResource(R.string.cat_shopping),
-        stringResource(R.string.cat_bills),
-        stringResource(R.string.cat_health),
-        stringResource(R.string.cat_education),
-        stringResource(R.string.cat_other)
-    )
+    val customCategories by categoryViewModel.categories.collectAsState()
+    var showNewCategory by remember { mutableStateOf(false) }
+    val availableCategories = categoryOptions(defaultCategories(isIncome = false), customCategories, emptyList(), isIncome = false, other = stringResource(R.string.cat_other))
 
     Scaffold(
         containerColor = AppTheme.colors.background,
@@ -249,16 +245,21 @@ fun BudgetScreen(
                             onDismissRequest = { categoryExpanded = false },
                             modifier = Modifier.background(AppTheme.colors.card)
                         ) {
-                            availableCategories.forEach { cat ->
-                                DropdownMenuItem(
-                                    text = { Text(cat) },
-                                    onClick = {
-                                        selectedCategory = cat
-                                        categoryExpanded = false
-                                    }
-                                )
-                            }
+                            CategoryMenuItems(
+                                categories = availableCategories,
+                                onAddNew = { categoryExpanded = false; showNewCategory = true },
+                                onSelect = { selectedCategory = it; categoryExpanded = false }
+                            )
                         }
+                    }
+                    if (showNewCategory) {
+                        NewCategoryDialog(
+                            isIncome = false,
+                            existing = availableCategories,
+                            viewModel = categoryViewModel,
+                            onDone = { selectedCategory = it; showNewCategory = false },
+                            onDismiss = { showNewCategory = false }
+                        )
                     }
 
                     // Amount Input

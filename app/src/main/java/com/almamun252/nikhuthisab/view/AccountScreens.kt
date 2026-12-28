@@ -35,7 +35,7 @@ import com.almamun252.nikhuthisab.viewmodel.AccountViewModel
 import com.almamun252.nikhuthisab.viewmodel.TransactionViewModel
 
 @Composable
-private fun AccountHeader(title: String, onBack: () -> Unit, action: @Composable () -> Unit = {}) {
+internal fun AccountHeader(title: String, onBack: () -> Unit, action: @Composable () -> Unit = {}) {
     Row(
         modifier = Modifier.fillMaxWidth().background(AppTheme.colors.card).padding(horizontal = 20.dp, vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically

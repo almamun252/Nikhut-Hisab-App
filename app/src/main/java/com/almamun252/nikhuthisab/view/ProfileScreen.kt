@@ -233,6 +233,14 @@ fun ProfileScreen(
             iconColor = Color(0xFFF59E0B),
             onClick = { showMainBalanceDialog = true }
         )
+        Spacer(modifier = Modifier.height(12.dp))
+        SettingsItem(
+            title = stringResource(R.string.categories_title),
+            subtitle = stringResource(R.string.categories_desc),
+            icon = Icons.Rounded.Category,
+            iconColor = Color(0xFF6366F1),
+            onClick = { navController.navigate("categories") }
+        )
         Spacer(modifier = Modifier.height(24.dp))
 
         // --- ব্যাকআপ এবং সেটিংস সেকশন ---

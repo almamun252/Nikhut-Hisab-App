@@ -432,4 +432,20 @@
     <string name="main_totals_made_of">Income and expense totals = %1$s</string>
     <string name="main_balance_none">No account selected</string>
     <string name="main_balance_off">Main balance is turned off</string>
+
+    <!-- Custom categories -->
+    <string name="categories_title">My categories</string>
+    <string name="categories_desc">Add or edit your own income and expense categories</string>
+    <string name="categories_expense">Expense categories</string>
+    <string name="categories_income">Income categories</string>
+    <string name="categories_builtin">Already included: %1$s</string>
+    <string name="category_add">New category</string>
+    <string name="category_add_expense">New expense category</string>
+    <string name="category_add_income">New income category</string>
+    <string name="category_name">Category name</string>
+    <string name="category_name_required">Enter a name</string>
+    <string name="category_exists">This category already exists</string>
+    <string name="category_rename">Rename</string>
+    <string name="category_delete_title">Delete \"%1$s\"?</string>
+    <string name="category_delete_note">It is removed from the list you choose from. Earlier records and budgets keep the name, and nothing else is deleted.</string>
 </resources>

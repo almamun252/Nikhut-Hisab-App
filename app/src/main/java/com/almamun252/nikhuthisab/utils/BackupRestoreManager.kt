@@ -30,6 +30,7 @@ class BackupRestoreManager(private val context: Context) {
                 roughTransactions = database.roughDao().getAllRough().first(),
                 shoppingItems = database.shoppingDao().getAllItems().first(),
                 accounts = database.accountDao().getAll().first(),
+                customCategories = database.categoryDao().getAll().first(),
                 backupTimestamp = System.currentTimeMillis()
             )
         }
@@ -53,6 +54,7 @@ class BackupRestoreManager(private val context: Context) {
                 database.roughDao().clearAllRough()
                 database.shoppingDao().clearAll()
                 database.accountDao().clearAll()
+                database.categoryDao().clearAll()
 
                 backup.accounts.forEach { database.accountDao().insert(it) }
                 database.accountDao().ensureDefault()
@@ -65,6 +67,7 @@ class BackupRestoreManager(private val context: Context) {
                         it.withLegacySettlementFlag().copy(accountId = accountId)
                     )
                 }
+                backup.customCategories.forEach { database.categoryDao().insert(it) }
                 backup.budgets.forEach { database.budgetDao().insertBudget(it) }
                 backup.roughTransactions.forEach { database.roughDao().insertRough(it) }
                 backup.shoppingItems.forEach { database.shoppingDao().insertItem(it) }

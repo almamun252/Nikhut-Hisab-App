@@ -47,7 +47,9 @@ import com.almamun252.nikhuthisab.ui.theme.DarkTint
 import com.almamun252.nikhuthisab.ui.theme.themed
 import com.almamun252.nikhuthisab.data.LanguagePreferences // 🔥 এটি যুক্ত করা হয়েছে
 import com.almamun252.nikhuthisab.model.Transaction
+import com.almamun252.nikhuthisab.model.categoryOptions
 import com.almamun252.nikhuthisab.viewmodel.AccountViewModel
+import com.almamun252.nikhuthisab.viewmodel.CategoryViewModel
 import com.almamun252.nikhuthisab.viewmodel.TransactionViewModel
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -61,7 +63,8 @@ fun AddTransactionScreen(
     isIncome: Boolean = false,
     transactionId: Int? = null,
     viewModel: TransactionViewModel = viewModel(),
-    accountViewModel: AccountViewModel = viewModel()
+    accountViewModel: AccountViewModel = viewModel(),
+    categoryViewModel: CategoryViewModel = viewModel()
 ) {
     val context = LocalContext.current
 
@@ -149,19 +152,14 @@ fun AddTransactionScreen(
     )
     val suggestionChips = dynamicSuggestions.ifEmpty { defaultChips }
 
-    val defaultCategories = if (isIncome) {
-        listOf(stringResource(R.string.cat_salary), stringResource(R.string.cat_freelance), stringResource(R.string.cat_gift), stringResource(R.string.cat_business))
-    } else {
-        listOf(stringResource(R.string.cat_food), stringResource(R.string.cat_transport), stringResource(R.string.cat_rent), stringResource(R.string.cat_shopping), stringResource(R.string.cat_bills), stringResource(R.string.cat_health), stringResource(R.string.cat_education))
-    }
 
     val dbCategories = transactions
         .filter { it.type == type && it.category.isNotBlank() }
         .map { it.category }
 
-    val allCategories = (defaultCategories + dbCategories)
-        .distinct()
-        .filter { it != catOtherStr && it != "অন্যান্য" } + catOtherStr
+    val customCategories by categoryViewModel.categories.collectAsState()
+    var showNewCategory by remember { mutableStateOf(false) }
+    val availableCategories = categoryOptions(defaultCategories(isIncome), customCategories, dbCategories, isIncome, catOtherStr)
 
     // সম্পূর্ণ স্ক্রিনের ব্যাকগ্রাউন্ড ফিক্স করা হয়েছে যাতে ফ্লোটিং লেবেলের ব্যাকগ্রাউন্ড এর সাথে মিশে যায়
     Box(modifier = Modifier.fillMaxSize().background(screenBackgroundColor)) {
@@ -401,23 +399,26 @@ fun AddTransactionScreen(
                             )
                         )
 
-                        if (allCategories.isNotEmpty()) {
-                            ExposedDropdownMenu(
-                                expanded = categoryExpanded,
-                                onDismissRequest = { categoryExpanded = false },
-                                modifier = Modifier.background(MaterialTheme.colorScheme.surface)
-                            ) {
-                                allCategories.forEach { cat ->
-                                    DropdownMenuItem(
-                                        text = { Text(text = cat, fontWeight = FontWeight.Medium) },
-                                        onClick = {
-                                            category = cat
-                                            categoryExpanded = false
-                                        }
-                                    )
-                                }
-                            }
+                        ExposedDropdownMenu(
+                            expanded = categoryExpanded,
+                            onDismissRequest = { categoryExpanded = false },
+                            modifier = Modifier.background(MaterialTheme.colorScheme.surface)
+                        ) {
+                            CategoryMenuItems(
+                                categories = availableCategories,
+                                onAddNew = { categoryExpanded = false; showNewCategory = true },
+                                onSelect = { category = it; categoryExpanded = false }
+                            )
                         }
+                    }
+                    if (showNewCategory) {
+                        NewCategoryDialog(
+                            isIncome = isIncome,
+                            existing = availableCategories,
+                            viewModel = categoryViewModel,
+                            onDone = { category = it; showNewCategory = false },
+                            onDismiss = { showNewCategory = false }
+                        )
                     }
 
                     // Date & Time Field - ডিফল্ট আউটলাইনড টেক্সট ফিল্ড

@@ -24,6 +24,7 @@ fun AppDatabase.clearForTest() = runBlocking {
     roughDao().clearAllRough()
     shoppingDao().clearAll()
     accountDao().clearAll()
+    categoryDao().clearAll()
     accountDao().ensureDefault()
 }
 

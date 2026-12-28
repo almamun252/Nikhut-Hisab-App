@@ -45,7 +45,9 @@ import com.almamun252.nikhuthisab.ui.theme.DarkTint
 import com.almamun252.nikhuthisab.ui.theme.themed
 import com.almamun252.nikhuthisab.data.LanguagePreferences // 🔥 এটি যুক্ত করা হয়েছে
 import com.almamun252.nikhuthisab.model.ShoppingItem
+import com.almamun252.nikhuthisab.model.categoryOptions
 import com.almamun252.nikhuthisab.viewmodel.AccountViewModel
+import com.almamun252.nikhuthisab.viewmodel.CategoryViewModel
 import com.almamun252.nikhuthisab.viewmodel.ShoppingViewModel
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
@@ -53,7 +55,8 @@ import com.almamun252.nikhuthisab.viewmodel.ShoppingViewModel
 fun ShoppingListScreen(
     navController: NavController,
     shoppingViewModel: ShoppingViewModel = viewModel(),
-    accountViewModel: AccountViewModel = viewModel()
+    accountViewModel: AccountViewModel = viewModel(),
+    categoryViewModel: CategoryViewModel = viewModel()
 ) {
     val context = LocalContext.current
     val shoppingItems by shoppingViewModel.allShoppingItems.collectAsState(initial = emptyList())
@@ -93,16 +96,9 @@ fun ShoppingListScreen(
     var selectedCategory by remember { mutableStateOf("") }
     var categoryExpanded by remember { mutableStateOf(false) }
 
-    val availableCategories = listOf(
-        stringResource(R.string.cat_food),
-        stringResource(R.string.cat_transport),
-        stringResource(R.string.cat_rent),
-        stringResource(R.string.cat_shopping),
-        stringResource(R.string.cat_bills),
-        stringResource(R.string.cat_health),
-        stringResource(R.string.cat_education),
-        catOtherStr
-    )
+    val customCategories by categoryViewModel.categories.collectAsState()
+    var showNewCategory by remember { mutableStateOf(false) }
+    val availableCategories = categoryOptions(defaultCategories(isIncome = false), customCategories, emptyList(), isIncome = false, other = catOtherStr)
 
     // Input States for Add
     var inputName by remember { mutableStateOf("") }
@@ -494,16 +490,21 @@ fun ShoppingListScreen(
                                 onDismissRequest = { categoryExpanded = false },
                                 modifier = Modifier.background(AppTheme.colors.card)
                             ) {
-                                availableCategories.forEach { cat ->
-                                    DropdownMenuItem(
-                                        text = { Text(cat) },
-                                        onClick = {
-                                            selectedCategory = cat
-                                            categoryExpanded = false
-                                        }
-                                    )
-                                }
+                                CategoryMenuItems(
+                                    categories = availableCategories,
+                                    onAddNew = { categoryExpanded = false; showNewCategory = true },
+                                    onSelect = { selectedCategory = it; categoryExpanded = false }
+                                )
                             }
+                        }
+                        if (showNewCategory) {
+                            NewCategoryDialog(
+                                isIncome = false,
+                                existing = availableCategories,
+                                viewModel = categoryViewModel,
+                                onDone = { selectedCategory = it; showNewCategory = false },
+                                onDismiss = { showNewCategory = false }
+                            )
                         }
                         AccountPicker(
                             state = accounts,

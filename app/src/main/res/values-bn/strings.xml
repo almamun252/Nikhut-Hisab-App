@@ -446,4 +446,20 @@
     <string name="main_totals_made_of">মোট আয়-ব্যয় = %1$s</string>
     <string name="main_balance_none">কোনো অ্যাকাউন্ট বাছা নেই</string>
     <string name="main_balance_off">মূল ব্যালেন্স দেখানো বন্ধ আছে</string>
+
+    <!-- Custom categories -->
+    <string name="categories_title">আমার ক্যাটাগরি</string>
+    <string name="categories_desc">আয়-ব্যয়ের নিজের ক্যাটাগরি যোগ বা এডিট করুন</string>
+    <string name="categories_expense">ব্যয়ের ক্যাটাগরি</string>
+    <string name="categories_income">আয়ের ক্যাটাগরি</string>
+    <string name="categories_builtin">আগে থেকে আছে: %1$s</string>
+    <string name="category_add">নতুন ক্যাটাগরি</string>
+    <string name="category_add_expense">নতুন ব্যয়ের ক্যাটাগরি</string>
+    <string name="category_add_income">নতুন আয়ের ক্যাটাগরি</string>
+    <string name="category_name">ক্যাটাগরির নাম</string>
+    <string name="category_name_required">একটা নাম লিখুন</string>
+    <string name="category_exists">এই নামে ক্যাটাগরি আগে থেকেই আছে</string>
+    <string name="category_rename">নাম বদলান</string>
+    <string name="category_delete_title">\"%1$s\" ডিলিট করবেন?</string>
+    <string name="category_delete_note">বাছার তালিকা থেকে সরে যাবে। আগের লেনদেন ও বাজেটে নামটা থাকবে, কোনো হিসাব মুছবে না।</string>
 </resources>
