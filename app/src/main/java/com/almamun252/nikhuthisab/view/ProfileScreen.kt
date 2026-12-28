@@ -34,7 +34,14 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
+import androidx.annotation.StringRes
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.semantics.Role
 import com.almamun252.nikhuthisab.R
+import com.almamun252.nikhuthisab.data.ThemeMode
+import com.almamun252.nikhuthisab.data.ThemePreferences
+import com.almamun252.nikhuthisab.ui.theme.AppTheme
+import com.almamun252.nikhuthisab.ui.theme.themed
 import com.almamun252.nikhuthisab.data.CurrencyManager // 🔥 নতুন ইম্পোর্ট
 import com.almamun252.nikhuthisab.data.LanguagePreferences
 import com.almamun252.nikhuthisab.viewmodel.AuthViewModel
@@ -77,6 +84,10 @@ fun ProfileScreen(
     // রিস্টোর করলে ফোনের ডেটা মুছে যায়, তাই আগে নিশ্চিত করা হয়
     var showRestoreDialog by remember { mutableStateOf(false) }
 
+    val themePreferences = ThemePreferences.get(context)
+    val themeMode by themePreferences.mode.collectAsState()
+    var showThemeDialog by remember { mutableStateOf(false) }
+
     val scrollState = rememberScrollState()
 
     // --- Google Auth Launcher ---
@@ -108,7 +119,7 @@ fun ProfileScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFFF8FAFC))
+            .background(AppTheme.colors.background)
             .verticalScroll(scrollState)
             .padding(20.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -124,7 +135,7 @@ fun ProfileScreen(
                     showLoginSheet = true
                 },
             shape = RoundedCornerShape(24.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.White),
+            colors = CardDefaults.cardColors(containerColor = AppTheme.colors.card),
             elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
         ) {
             Column(
@@ -155,14 +166,14 @@ fun ProfileScreen(
                     text = if (isGuestMode) stringResource(R.string.guest_user) else uiState.userName,
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color(0xFF1E293B),
+                    color = AppTheme.colors.textPrimary,
                     modifier = Modifier.fillMaxWidth(),
                     textAlign = TextAlign.Center
                 )
                 Text(
                     text = if (isGuestMode) stringResource(R.string.login_desc) else uiState.userEmail,
                     fontSize = 14.sp,
-                    color = Color.Gray,
+                    color = AppTheme.colors.textMuted,
                     modifier = Modifier.fillMaxWidth(),
                     textAlign = TextAlign.Center
                 )
@@ -175,7 +186,7 @@ fun ProfileScreen(
                 onClick = { showLoginSheet = true },
                 modifier = Modifier.fillMaxWidth().height(56.dp),
                 shape = RoundedCornerShape(16.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF10B981))
+                colors = ButtonDefaults.buttonColors(contentColor = Color.White, containerColor = Color(0xFF10B981))
             ) {
                 Icon(Icons.Rounded.Login, contentDescription = null)
                 Spacer(modifier = Modifier.width(8.dp))
@@ -191,7 +202,7 @@ fun ProfileScreen(
             modifier = Modifier.align(Alignment.Start).padding(start = 8.dp, bottom = 12.dp),
             fontSize = 16.sp,
             fontWeight = FontWeight.Bold,
-            color = Color(0xFF64748B)
+            color = AppTheme.colors.textSecondary
         )
 
         // ভাষা পরিবর্তন সেটিংস
@@ -201,6 +212,17 @@ fun ProfileScreen(
             icon = Icons.Rounded.Language,
             iconColor = Color(0xFF10B981),
             onClick = { showLanguageSheet = true }
+        )
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        // থিম (লাইট / ডার্ক / ফোনের মতো)
+        SettingsItem(
+            title = stringResource(R.string.theme_title),
+            subtitle = stringResource(themeMode.labelRes()),
+            icon = Icons.Rounded.DarkMode,
+            iconColor = Color(0xFF8B5CF6),
+            onClick = { showThemeDialog = true }
         )
 
         Spacer(modifier = Modifier.height(12.dp))
@@ -222,7 +244,7 @@ fun ProfileScreen(
             title = stringResource(R.string.backup_now),
             subtitle = if (isGuestMode) loginRequiredBackupStr else if (uiState.isBackingUp) "Backing up..." else "Last Backup: ${uiState.lastBackupTime}",
             icon = Icons.Rounded.CloudUpload,
-            iconColor = Color(0xFF005088),
+            iconColor = themed(Color(0xFF005088), Color(0xFF38BDF8)),
             isLoading = uiState.isBackingUp,
             onClick = {
                 if (isGuestMode) {
@@ -260,7 +282,7 @@ fun ProfileScreen(
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.White)
+            colors = CardDefaults.cardColors(containerColor = AppTheme.colors.card)
         ) {
             Row(
                 modifier = Modifier.padding(16.dp),
@@ -270,7 +292,7 @@ fun ProfileScreen(
                 Spacer(modifier = Modifier.width(16.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(stringResource(R.string.auto_backup_title), fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                    Text(stringResource(R.string.auto_backup_desc), fontSize = 12.sp, color = Color.Gray)
+                    Text(stringResource(R.string.auto_backup_desc), fontSize = 12.sp, color = AppTheme.colors.textMuted)
                 }
                 Switch(
                     checked = if (isGuestMode) false else uiState.isAutoBackupEnabled,
@@ -293,7 +315,7 @@ fun ProfileScreen(
                 onClick = { showLogoutDialog = true },
                 modifier = Modifier.fillMaxWidth().height(56.dp),
                 shape = RoundedCornerShape(16.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFF43F5E))
+                colors = ButtonDefaults.buttonColors(contentColor = Color.White, containerColor = Color(0xFFF43F5E))
             ) {
                 Icon(Icons.Rounded.Logout, contentDescription = null)
                 Spacer(modifier = Modifier.width(8.dp))
@@ -302,6 +324,38 @@ fun ProfileScreen(
         }
 
         Spacer(modifier = Modifier.height(60.dp))
+    }
+
+    // --- থিম বাছাইয়ের ডায়ালগ ---
+    if (showThemeDialog) {
+        AlertDialog(
+            onDismissRequest = { showThemeDialog = false },
+            title = { Text(stringResource(R.string.theme_title), fontWeight = FontWeight.Bold) },
+            text = {
+                Column {
+                    ThemeMode.entries.forEach { mode ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .selectable(selected = mode == themeMode, role = Role.RadioButton) {
+                                    themePreferences.setMode(mode)
+                                    showThemeDialog = false
+                                }
+                                .padding(vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            RadioButton(selected = mode == themeMode, onClick = null)
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Text(stringResource(mode.labelRes()), fontSize = 16.sp)
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showThemeDialog = false }) { Text(stringResource(R.string.btn_cancel)) }
+            }
+        )
     }
 
     // --- রিস্টোর কনফার্মেশন ডায়ালগ ---
@@ -319,12 +373,12 @@ fun ProfileScreen(
                         }
                     }
                 ) {
-                    Text(stringResource(R.string.btn_replace_with_backup), color = Color.Red, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.btn_replace_with_backup), color = AppTheme.colors.danger, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showRestoreDialog = false }) {
-                    Text(stringResource(R.string.btn_cancel), color = Color.Gray)
+                    Text(stringResource(R.string.btn_cancel), color = AppTheme.colors.textMuted)
                 }
             }
         )
@@ -352,12 +406,12 @@ fun ProfileScreen(
                         }
                     }
                 ) {
-                    Text(stringResource(R.string.btn_replace_old_backup), color = Color.Red, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.btn_replace_old_backup), color = AppTheme.colors.danger, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { viewModel.dismissBackupConflict() }) {
-                    Text(stringResource(R.string.btn_cancel), color = Color.Gray)
+                    Text(stringResource(R.string.btn_cancel), color = AppTheme.colors.textMuted)
                 }
             }
         )
@@ -381,12 +435,12 @@ fun ProfileScreen(
                         onLogout()
                     }
                 ) {
-                    Text(stringResource(R.string.yes), color = Color.Red, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.yes), color = AppTheme.colors.danger, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showLogoutDialog = false }) {
-                    Text(stringResource(R.string.no), color = Color.Gray)
+                    Text(stringResource(R.string.no), color = AppTheme.colors.textMuted)
                 }
             }
         )
@@ -400,7 +454,7 @@ fun ProfileScreen(
         ModalBottomSheet(
             onDismissRequest = { showLoginSheet = false },
             sheetState = sheetState,
-            containerColor = Color.White
+            containerColor = AppTheme.colors.card
         ) {
             Column(
                 modifier = Modifier
@@ -422,7 +476,7 @@ fun ProfileScreen(
                 Spacer(modifier = Modifier.height(20.dp))
                 Text("নিখুঁত হিসাব", fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.primary)
                 Spacer(modifier = Modifier.height(8.dp))
-                Text(stringResource(R.string.login_desc), textAlign = TextAlign.Center, color = Color.Gray)
+                Text(stringResource(R.string.login_desc), textAlign = TextAlign.Center, color = AppTheme.colors.textMuted)
 
                 Spacer(modifier = Modifier.height(32.dp))
 
@@ -457,7 +511,7 @@ fun ProfileScreen(
         ModalBottomSheet(
             onDismissRequest = { showLanguageSheet = false },
             sheetState = sheetState,
-            containerColor = Color.White
+            containerColor = AppTheme.colors.card
         ) {
             Column(
                 modifier = Modifier
@@ -470,13 +524,13 @@ fun ProfileScreen(
                     text = stringResource(R.string.select_language),
                     fontSize = 22.sp,
                     fontWeight = FontWeight.ExtraBold,
-                    color = Color(0xFF1E293B)
+                    color = AppTheme.colors.textPrimary
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     text = stringResource(R.string.choose_your_preferred_language),
                     fontSize = 14.sp,
-                    color = Color.Gray
+                    color = AppTheme.colors.textMuted
                 )
 
                 Spacer(modifier = Modifier.height(32.dp))
@@ -525,7 +579,7 @@ fun ProfileScreen(
         ModalBottomSheet(
             onDismissRequest = { showCurrencySheet = false },
             sheetState = sheetState,
-            containerColor = Color.White,
+            containerColor = AppTheme.colors.card,
             modifier = Modifier.fillMaxHeight(0.85f) // স্ক্রিনের 85% জায়গা নেবে
         ) {
             Column(
@@ -538,7 +592,7 @@ fun ProfileScreen(
                     text = "Select Currency",
                     fontSize = 22.sp,
                     fontWeight = FontWeight.ExtraBold,
-                    color = Color(0xFF1E293B)
+                    color = AppTheme.colors.textPrimary
                 )
                 Spacer(modifier = Modifier.height(16.dp))
 
@@ -546,15 +600,15 @@ fun ProfileScreen(
                 OutlinedTextField(
                     value = searchText,
                     onValueChange = { searchText = it },
-                    placeholder = { Text("Search country or currency...", color = Color.Gray) },
-                    leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null, tint = Color.Gray) },
+                    placeholder = { Text("Search country or currency...", color = AppTheme.colors.textMuted) },
+                    leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null, tint = AppTheme.colors.textMuted) },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = Color(0xFF10B981),
-                        unfocusedBorderColor = Color.LightGray,
-                        focusedContainerColor = Color.White,
-                        unfocusedContainerColor = Color.White
+                        unfocusedBorderColor = AppTheme.colors.outline,
+                        focusedContainerColor = AppTheme.colors.card,
+                        unfocusedContainerColor = AppTheme.colors.card
                     ),
                     singleLine = true
                 )
@@ -594,12 +648,12 @@ fun ProfileScreen(
                                     text = currency.country,
                                     fontSize = 16.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color(0xFF1E293B)
+                                    color = AppTheme.colors.textPrimary
                                 )
                                 Text(
                                     text = currency.code,
                                     fontSize = 12.sp,
-                                    color = Color.Gray
+                                    color = AppTheme.colors.textMuted
                                 )
                             }
                         }
@@ -623,7 +677,7 @@ fun SettingsItem(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White)
+        colors = CardDefaults.cardColors(containerColor = AppTheme.colors.card)
     ) {
         Row(
             modifier = Modifier.padding(16.dp),
@@ -642,7 +696,7 @@ fun SettingsItem(
             Spacer(modifier = Modifier.width(16.dp))
             Column {
                 Text(title, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                Text(subtitle, fontSize = 12.sp, color = if (isLoading) iconColor else Color.Gray)
+                Text(subtitle, fontSize = 12.sp, color = if (isLoading) iconColor else AppTheme.colors.textMuted)
             }
         }
     }
@@ -658,16 +712,23 @@ fun LanguageOptionCard(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .background(Color(0xFFF8FAFC))
-            .border(1.dp, Color.LightGray.copy(alpha = 0.5f), RoundedCornerShape(16.dp))
+            .background(AppTheme.colors.background)
+            .border(1.dp, AppTheme.colors.outline.copy(alpha = 0.5f), RoundedCornerShape(16.dp))
             .clickable { onClick() }
             .padding(20.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Column {
-            Text(text = title, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color(0xFF1E293B))
-            Text(text = subtitle, fontSize = 14.sp, color = Color.Gray)
+            Text(text = title, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = AppTheme.colors.textPrimary)
+            Text(text = subtitle, fontSize = 14.sp, color = AppTheme.colors.textMuted)
         }
     }
+}
+
+@StringRes
+private fun ThemeMode.labelRes(): Int = when (this) {
+    ThemeMode.SYSTEM -> R.string.theme_system
+    ThemeMode.LIGHT -> R.string.theme_light
+    ThemeMode.DARK -> R.string.theme_dark
 }

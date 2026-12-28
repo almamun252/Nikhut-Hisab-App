@@ -15,7 +15,7 @@ Records are stored locally using Room. Google sign-in is optional for everyday u
 - **PDF reports:** Generate reports for selected transaction types, periods, and categories.
 - **Google Drive backup:** Manual backup and restore, plus optional scheduled backup.
 - **Reminders:** Daily record-entry and transaction deadline notifications.
-- **Appearance and language:** Light/dark appearance and English/Bangla interface.
+- **Appearance and language:** Light, dark, or follow-the-phone theme (Profile → Theme), and English/Bangla interface.
 
 Background work uses WorkManager. Battery management and network availability may delay scheduled work; exact execution times are not guaranteed.
 

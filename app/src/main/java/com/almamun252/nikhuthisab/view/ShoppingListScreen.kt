@@ -40,6 +40,9 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.almamun252.nikhuthisab.R
+import com.almamun252.nikhuthisab.ui.theme.AppTheme
+import com.almamun252.nikhuthisab.ui.theme.DarkTint
+import com.almamun252.nikhuthisab.ui.theme.themed
 import com.almamun252.nikhuthisab.data.LanguagePreferences // 🔥 এটি যুক্ত করা হয়েছে
 import com.almamun252.nikhuthisab.model.ShoppingItem
 import com.almamun252.nikhuthisab.viewmodel.ShoppingViewModel
@@ -108,9 +111,9 @@ fun ShoppingListScreen(
     val totalItems = shoppingItems.size
     val purchasedItems = shoppingItems.count { it.isPurchased }
 
-    val themeColor = Color(0xFF0F766E) // Deep Modern Teal
-    val lightThemeColor = Color(0xFFF0FDFA)
-    val bgColor = Color(0xFFF8FAFC)
+    val themeColor = themed(Color(0xFF0F766E), Color(0xFF0D9488)) // Deep Modern Teal
+    val lightThemeColor = themed(Color(0xFFF0FDFA), DarkTint.teal)
+    val bgColor = AppTheme.colors.background
 
     Scaffold(
         containerColor = bgColor,
@@ -268,9 +271,9 @@ fun ShoppingListScreen(
                             Icon(Icons.Rounded.ShoppingBasket, contentDescription = null, tint = themeColor.copy(alpha = 0.6f), modifier = Modifier.size(50.dp))
                         }
                         Spacer(modifier = Modifier.height(20.dp))
-                        Text(stringResource(R.string.msg_shopping_list_empty), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color(0xFF334155))
+                        Text(stringResource(R.string.msg_shopping_list_empty), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = AppTheme.colors.textStrong)
                         Spacer(modifier = Modifier.height(8.dp))
-                        Text(stringResource(R.string.msg_shopping_list_empty_desc), fontSize = 15.sp, color = Color(0xFF94A3B8))
+                        Text(stringResource(R.string.msg_shopping_list_empty_desc), fontSize = 15.sp, color = AppTheme.colors.textFaint)
                     }
                 }
             } else {
@@ -316,7 +319,7 @@ fun ShoppingListScreen(
         if (showAddDialog) {
             AlertDialog(
                 onDismissRequest = { showAddDialog = false },
-                containerColor = Color.White,
+                containerColor = AppTheme.colors.card,
                 shape = RoundedCornerShape(24.dp),
                 title = { Text(stringResource(R.string.title_new_item), fontWeight = FontWeight.ExtraBold, fontSize = 20.sp) },
                 text = {
@@ -349,12 +352,12 @@ fun ShoppingListScreen(
                                 Toast.makeText(context, context.getString(R.string.msg_enter_item_name), Toast.LENGTH_SHORT).show()
                             }
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = themeColor),
+                        colors = ButtonDefaults.buttonColors(contentColor = Color.White, containerColor = themeColor),
                         shape = RoundedCornerShape(50)
                     ) { Text(stringResource(R.string.btn_add_item), fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 16.dp)) }
                 },
                 dismissButton = {
-                    TextButton(onClick = { showAddDialog = false }) { Text(stringResource(R.string.btn_cancel), color = Color.Gray) }
+                    TextButton(onClick = { showAddDialog = false }) { Text(stringResource(R.string.btn_cancel), color = AppTheme.colors.textMuted) }
                 }
             )
         }
@@ -363,7 +366,7 @@ fun ShoppingListScreen(
         if (purchaseItem != null) {
             AlertDialog(
                 onDismissRequest = { purchaseItem = null },
-                containerColor = Color.White,
+                containerColor = AppTheme.colors.card,
                 shape = RoundedCornerShape(24.dp),
                 title = { Text(stringResource(R.string.title_enter_actual_price), fontWeight = FontWeight.ExtraBold) },
                 text = {
@@ -387,12 +390,12 @@ fun ShoppingListScreen(
                                 purchaseItem = null
                             }
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = themeColor),
+                        colors = ButtonDefaults.buttonColors(contentColor = Color.White, containerColor = themeColor),
                         shape = RoundedCornerShape(50)
                     ) { Text(stringResource(R.string.btn_confirm), fontWeight = FontWeight.Bold) }
                 },
                 dismissButton = {
-                    TextButton(onClick = { purchaseItem = null }) { Text(stringResource(R.string.btn_cancel), color = Color.Gray) }
+                    TextButton(onClick = { purchaseItem = null }) { Text(stringResource(R.string.btn_cancel), color = AppTheme.colors.textMuted) }
                 }
             )
         }
@@ -410,12 +413,12 @@ fun ShoppingListScreen(
 
             AlertDialog(
                 onDismissRequest = { showMergeDialog = false },
-                containerColor = Color.White,
+                containerColor = AppTheme.colors.card,
                 shape = RoundedCornerShape(24.dp),
                 title = { Text(stringResource(R.string.title_merge_items), fontWeight = FontWeight.ExtraBold) },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                        Text(stringResource(R.string.msg_merge_description, selectedItemIds.size), fontSize = 14.sp, color = Color.Gray)
+                        Text(stringResource(R.string.msg_merge_description, selectedItemIds.size), fontSize = 14.sp, color = AppTheme.colors.textMuted)
 
                         AlwaysFloatingOutlinedTextField(
                             value = mergeTitleInput,
@@ -445,12 +448,12 @@ fun ShoppingListScreen(
                                 showMergeDialog = false
                             }
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = themeColor),
+                        colors = ButtonDefaults.buttonColors(contentColor = Color.White, containerColor = themeColor),
                         shape = RoundedCornerShape(50)
                     ) { Text(stringResource(R.string.btn_merge), fontWeight = FontWeight.Bold) }
                 },
                 dismissButton = {
-                    TextButton(onClick = { showMergeDialog = false }) { Text(stringResource(R.string.btn_cancel), color = Color.Gray) }
+                    TextButton(onClick = { showMergeDialog = false }) { Text(stringResource(R.string.btn_cancel), color = AppTheme.colors.textMuted) }
                 }
             )
         }
@@ -459,13 +462,13 @@ fun ShoppingListScreen(
         if (transferItem != null) {
             AlertDialog(
                 onDismissRequest = { transferItem = null },
-                containerColor = Color.White,
+                containerColor = AppTheme.colors.card,
                 shape = RoundedCornerShape(24.dp),
                 icon = { Icon(Icons.Rounded.AccountBalanceWallet, contentDescription = null, tint = themeColor, modifier = Modifier.size(40.dp)) },
                 title = { Text(stringResource(R.string.title_transfer_to_main), fontWeight = FontWeight.ExtraBold) },
                 text = {
                     Column {
-                        Text(stringResource(R.string.msg_transfer_to_main_desc), color = Color.Gray, fontSize = 14.sp)
+                        Text(stringResource(R.string.msg_transfer_to_main_desc), color = AppTheme.colors.textMuted, fontSize = 14.sp)
                         Spacer(modifier = Modifier.height(16.dp))
                         ExposedDropdownMenuBox(
                             expanded = categoryExpanded,
@@ -483,7 +486,7 @@ fun ShoppingListScreen(
                             ExposedDropdownMenu(
                                 expanded = categoryExpanded,
                                 onDismissRequest = { categoryExpanded = false },
-                                modifier = Modifier.background(Color.White)
+                                modifier = Modifier.background(AppTheme.colors.card)
                             ) {
                                 availableCategories.forEach { cat ->
                                     DropdownMenuItem(
@@ -509,12 +512,12 @@ fun ShoppingListScreen(
                                 Toast.makeText(context, context.getString(R.string.msg_transfer_category_required), Toast.LENGTH_SHORT).show()
                             }
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = themeColor),
+                        colors = ButtonDefaults.buttonColors(contentColor = Color.White, containerColor = themeColor),
                         shape = RoundedCornerShape(50)
                     ) { Text(stringResource(R.string.btn_add), fontWeight = FontWeight.Bold) }
                 },
                 dismissButton = {
-                    TextButton(onClick = { transferItem = null }) { Text(stringResource(R.string.btn_cancel), color = Color.Gray) }
+                    TextButton(onClick = { transferItem = null }) { Text(stringResource(R.string.btn_cancel), color = AppTheme.colors.textMuted) }
                 }
             )
         }
@@ -523,7 +526,7 @@ fun ShoppingListScreen(
         if (showClearDialog) {
             AlertDialog(
                 onDismissRequest = { showClearDialog = false },
-                containerColor = Color.White,
+                containerColor = AppTheme.colors.card,
                 shape = RoundedCornerShape(24.dp),
                 title = { Text(stringResource(R.string.title_clear_shopping_list), color = Color(0xFFEF4444), fontWeight = FontWeight.ExtraBold) },
                 text = { Text(stringResource(R.string.msg_clear_shopping_list_desc)) },
@@ -533,12 +536,12 @@ fun ShoppingListScreen(
                             shoppingViewModel.clearAll()
                             showClearDialog = false
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFEF4444)),
+                        colors = ButtonDefaults.buttonColors(contentColor = Color.White, containerColor = Color(0xFFEF4444)),
                         shape = RoundedCornerShape(50)
                     ) { Text(stringResource(R.string.btn_yes_clear), fontWeight = FontWeight.Bold) }
                 },
                 dismissButton = {
-                    TextButton(onClick = { showClearDialog = false }) { Text(stringResource(R.string.btn_cancel), color = Color.Gray) }
+                    TextButton(onClick = { showClearDialog = false }) { Text(stringResource(R.string.btn_cancel), color = AppTheme.colors.textMuted) }
                 }
             )
         }
@@ -567,7 +570,7 @@ fun AlwaysFloatingOutlinedTextField(
             shape = RoundedCornerShape(12.dp),
             colors = OutlinedTextFieldDefaults.colors(
                 focusedBorderColor = themeColor,
-                unfocusedBorderColor = Color.LightGray.copy(alpha = 0.8f),
+                unfocusedBorderColor = AppTheme.colors.outline.copy(alpha = 0.8f),
                 focusedContainerColor = Color.Transparent,
                 unfocusedContainerColor = Color.Transparent
             ),
@@ -587,7 +590,7 @@ fun AlwaysFloatingOutlinedTextField(
                 .align(Alignment.TopStart)
                 .padding(start = 16.dp)
                 .offset(y = (-8).dp)
-                .background(Color.White) // Matches Dialog background perfectly
+                .background(AppTheme.colors.card) // Matches Dialog background perfectly
                 .padding(horizontal = 4.dp)
         )
     }
@@ -610,7 +613,7 @@ fun ModernShoppingItemCard(
 
     // Smooth background transition for selection
     val bgColor by animateColorAsState(
-        targetValue = if (isSelected) themeColor.copy(alpha = 0.08f) else Color.White,
+        targetValue = if (isSelected) themeColor.copy(alpha = 0.08f) else AppTheme.colors.card,
         animationSpec = tween(200), label = "bg_color"
     )
 
@@ -642,11 +645,11 @@ fun ModernShoppingItemCard(
                             when {
                                 isSelected -> themeColor
                                 item.isPurchased -> Color(0xFF10B981)
-                                else -> Color(0xFFF1F5F9)
+                                else -> AppTheme.colors.surfaceMuted
                             }
                         )
                         .then(
-                            if (!item.isPurchased && !isSelected) Modifier.border(1.dp, Color.LightGray, CircleShape)
+                            if (!item.isPurchased && !isSelected) Modifier.border(1.dp, AppTheme.colors.outline, CircleShape)
                             else Modifier
                         )
                         .clickable { if (isMultiSelectMode) onToggleSelect() else onCheckClick() },
@@ -665,7 +668,7 @@ fun ModernShoppingItemCard(
                         text = item.name,
                         fontSize = 17.sp,
                         fontWeight = FontWeight.Bold,
-                        color = if (item.isPurchased) Color(0xFF94A3B8) else Color(0xFF1E293B),
+                        color = if (item.isPurchased) AppTheme.colors.textFaint else AppTheme.colors.textPrimary,
                         textDecoration = if (item.isPurchased) TextDecoration.LineThrough else TextDecoration.None,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -675,15 +678,15 @@ fun ModernShoppingItemCard(
                     if (item.note.isNotBlank()) {
                         Spacer(modifier = Modifier.height(4.dp))
                         Row(
-                            modifier = Modifier.background(Color(0xFFF1F5F9), RoundedCornerShape(4.dp)).padding(horizontal = 6.dp, vertical = 2.dp),
+                            modifier = Modifier.background(AppTheme.colors.surfaceMuted, RoundedCornerShape(4.dp)).padding(horizontal = 6.dp, vertical = 2.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(Icons.Rounded.ViewModule, contentDescription = null, tint = Color(0xFF64748B), modifier = Modifier.size(10.dp))
+                            Icon(Icons.Rounded.ViewModule, contentDescription = null, tint = AppTheme.colors.textSecondary, modifier = Modifier.size(10.dp))
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
                                 text = item.note,
                                 fontSize = 11.sp,
-                                color = Color(0xFF64748B),
+                                color = AppTheme.colors.textSecondary,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
@@ -699,9 +702,9 @@ fun ModernShoppingItemCard(
                     } else {
                         if (item.estimatedPrice > 0) {
                             // 🔥 ডাইনামিক কারেন্সি
-                            Text("$selectedCurrency${item.estimatedPrice.toInt()}", fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = Color(0xFF94A3B8))
+                            Text("$selectedCurrency${item.estimatedPrice.toInt()}", fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = AppTheme.colors.textFaint)
                         } else {
-                            Text("—", color = Color.LightGray, fontSize = 16.sp)
+                            Text("—", color = themed(Color.LightGray, AppTheme.colors.textFaint), fontSize = 16.sp)
                         }
                     }
                 }
@@ -711,12 +714,12 @@ fun ModernShoppingItemCard(
             AnimatedVisibility(visible = item.isPurchased && !isMultiSelectMode, enter = expandVertically(spring())) {
                 Column {
                     Spacer(modifier = Modifier.height(16.dp))
-                    Divider(color = Color(0xFFF1F5F9))
+                    Divider(color = AppTheme.colors.surfaceMuted)
                     Spacer(modifier = Modifier.height(12.dp))
 
                     if (isMoved) {
                         Row(
-                            modifier = Modifier.fillMaxWidth().background(Color(0xFFF0FDFA), RoundedCornerShape(8.dp)).padding(vertical = 8.dp),
+                            modifier = Modifier.fillMaxWidth().background(themed(Color(0xFFF0FDFA), DarkTint.teal), RoundedCornerShape(8.dp)).padding(vertical = 8.dp),
                             horizontalArrangement = Arrangement.Center,
                             verticalAlignment = Alignment.CenterVertically
                         ) {

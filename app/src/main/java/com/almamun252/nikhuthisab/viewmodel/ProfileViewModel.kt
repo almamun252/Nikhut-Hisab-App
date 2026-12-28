@@ -36,7 +36,6 @@ data class ProfileUiState(
     val userEmail: String = "",
     val lastBackupTime: String = "",
     val isAutoBackupEnabled: Boolean = true,
-    val isDarkModeEnabled: Boolean = false,
     val isBackingUp: Boolean = false,
     val isRestoring: Boolean = false,
     // ড্রাইভের ব্যাকআপ এই ফোনের ডেটার সাথে না মিললে ইউজারের সিদ্ধান্ত লাগবে
@@ -269,9 +268,5 @@ class ProfileViewModel(
     fun toggleAutoBackup(enabled: Boolean) {
         ReminderScheduler.setAutoBackupEnabled(getApplication(), enabled)
         _uiState.update { it.copy(isAutoBackupEnabled = enabled) }
-    }
-
-    fun toggleDarkMode(enabled: Boolean) {
-        _uiState.update { it.copy(isDarkModeEnabled = enabled) }
     }
 }

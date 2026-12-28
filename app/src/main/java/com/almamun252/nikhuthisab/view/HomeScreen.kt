@@ -1,5 +1,8 @@
 package com.almamun252.nikhuthisab.view
 
+import com.almamun252.nikhuthisab.ui.theme.AppTheme
+import com.almamun252.nikhuthisab.ui.theme.DarkTint
+import com.almamun252.nikhuthisab.ui.theme.themed
 import android.widget.Toast
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
@@ -236,7 +239,7 @@ fun HomeScreen(navController: NavController, viewModel: TransactionViewModel = v
                         }
                     },
                     confirmButton = { TextButton(onClick = { showCustomDateDialog = false; selectedDateFilter = filterCustomRange }) { Text(stringResource(R.string.btn_confirm), fontWeight = FontWeight.Bold) } },
-                    dismissButton = { TextButton(onClick = { showCustomDateDialog = false; customStartDate = null; customEndDate = null }) { Text(stringResource(R.string.btn_cancel), color = Color.Red) } }
+                    dismissButton = { TextButton(onClick = { showCustomDateDialog = false; customStartDate = null; customEndDate = null }) { Text(stringResource(R.string.btn_cancel), color = AppTheme.colors.danger) } }
                 )
             }
             if (showStartDatePicker) {
@@ -264,8 +267,8 @@ fun HomeScreen(navController: NavController, viewModel: TransactionViewModel = v
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 4.dp)
-                        .shadow(4.dp, RoundedCornerShape(24.dp), spotColor = Color.LightGray)
-                        .background(Color.White, RoundedCornerShape(24.dp))
+                        .shadow(4.dp, RoundedCornerShape(24.dp), spotColor = themed(Color.LightGray, Color.Black))
+                        .background(AppTheme.colors.card, RoundedCornerShape(24.dp))
                         .padding(24.dp),
                     contentAlignment = Alignment.Center
                 ) {
@@ -281,7 +284,7 @@ fun HomeScreen(navController: NavController, viewModel: TransactionViewModel = v
                         Spacer(modifier = Modifier.height(16.dp))
                         Text(stringResource(R.string.title_start_tracking), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurface)
                         Spacer(modifier = Modifier.height(8.dp))
-                        Text(stringResource(R.string.desc_start_tracking), fontSize = 14.sp, color = Color.Gray, textAlign = TextAlign.Center, lineHeight = 22.sp)
+                        Text(stringResource(R.string.desc_start_tracking), fontSize = 14.sp, color = AppTheme.colors.textMuted, textAlign = TextAlign.Center, lineHeight = 22.sp)
                         Spacer(modifier = Modifier.height(24.dp))
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             ShortcutCard(title = stringResource(R.string.btn_add_income_short), icon = Icons.Rounded.Add, color = Color(0xFF10B981), modifier = Modifier.weight(1f)) { navController.navigate("add_income") }
@@ -453,8 +456,8 @@ fun FinancialSummarySection(
                                 .background(
                                     Brush.verticalGradient(
                                         listOf(
-                                            Color.Transparent,
-                                            Color(0xFFF8FAFC) // ব্যাকগ্রাউন্ডের সাথে মেলানো
+                                            AppTheme.colors.canvas.copy(alpha = 0f),
+                                            AppTheme.colors.canvas // ব্যাকগ্রাউন্ডের সাথে মেলানো
                                         )
                                     )
                                 )
@@ -467,7 +470,7 @@ fun FinancialSummarySection(
                     modifier = Modifier
                         .shadow(6.dp, RoundedCornerShape(50))
                         .clip(RoundedCornerShape(50))
-                        .background(Color.White)
+                        .background(AppTheme.colors.card)
                         .border(
                             1.dp,
                             MaterialTheme.colorScheme.primary.copy(alpha = 0.2f),
@@ -551,7 +554,7 @@ fun SummaryMiniCard(
             }
             // কার্ডের নিজস্ব স্টাইল
             .clip(RoundedCornerShape(12.dp))
-            .background(Color.White)
+            .background(AppTheme.colors.card)
             .padding(12.dp)
     ) {
         Column(
@@ -559,7 +562,7 @@ fun SummaryMiniCard(
         ) {
             Text(
                 text = title,
-                color = Color.Gray,
+                color = AppTheme.colors.textMuted,
                 fontSize = 11.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -605,7 +608,7 @@ fun DateRangeFilter(selectedOption: String, onOptionSelected: (String) -> Unit) 
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
             colors = OutlinedTextFieldDefaults.colors(
                 focusedBorderColor = MaterialTheme.colorScheme.primary,
-                unfocusedBorderColor = Color.LightGray,
+                unfocusedBorderColor = AppTheme.colors.outline,
                 focusedContainerColor = MaterialTheme.colorScheme.surface,
                 unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
             ),
@@ -684,7 +687,7 @@ fun TopExpensesSection(transactions: List<Transaction>,selectedCurrency: String)
             Color(0xFFF44336),
             Color(0xFFFF9800),
             Color(0xFF2196F3),
-            Color(0xFF9C27B0),
+            themed(Color(0xFF9C27B0), Color(0xFFD07BE0)),
             Color(0xFF4CAF50)
         )
 
@@ -750,13 +753,13 @@ fun CustomVerticalBar(
     ) {
         Text(
             text = String.format("%02d", rank),
-            color = if (isPlaceholder) Color.LightGray else barColor,
+            color = if (isPlaceholder) AppTheme.colors.placeholder else barColor,
             fontWeight = FontWeight.Bold,
             fontSize = 16.sp
         )
         Text(
             text = categoryName,
-            color = if (isPlaceholder) Color.LightGray else Color.Gray,
+            color = if (isPlaceholder) AppTheme.colors.placeholder else AppTheme.colors.textMuted,
             fontSize = 11.sp,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
@@ -769,8 +772,9 @@ fun CustomVerticalBar(
                 .height(200.dp)
                 .shadow(if (isPlaceholder) 1.dp else 4.dp, RoundedCornerShape(8.dp))
                 .clip(RoundedCornerShape(8.dp))
-                .background(Color.White)
+                .background(AppTheme.colors.card)
         ) {
+            val barTrackColor = themed(Color(0xFFF0F2F5), AppTheme.colors.surfaceMuted)
             Canvas(modifier = Modifier.fillMaxSize()) {
                 val w = size.width
                 val h = size.height
@@ -780,7 +784,7 @@ fun CustomVerticalBar(
                 val vDepth = 12.dp.toPx()
 
                 drawRect(
-                    color = Color(0xFFF0F2F5),
+                    color = barTrackColor,
                     topLeft = Offset(0f, 0f),
                     size = Size(w, h - baseH)
                 )
@@ -821,7 +825,7 @@ fun CustomVerticalBar(
             ) {
                 Text(
                     text = if (isPlaceholder) "-" else "$selectedCurrency${amount.toInt()}",
-                    color = if (isPlaceholder) Color.LightGray else Color.DarkGray,
+                    color = if (isPlaceholder) AppTheme.colors.placeholder else themed(Color.DarkGray, AppTheme.colors.textStrong),
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -864,7 +868,7 @@ fun RecentTransactionsSection(transactions: List<Transaction>,selectedCurrency: 
                 ) {
                     Text(
                         text = option,
-                        color = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 13.sp,
                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
                     )
@@ -888,7 +892,7 @@ fun RecentTransactionsSection(transactions: List<Transaction>,selectedCurrency: 
             Box(modifier = Modifier.fillMaxWidth().padding(vertical = 20.dp), contentAlignment = Alignment.Center) {
                 Text(
                     text = stringResource(R.string.msg_no_transactions_period),
-                    color = Color.Gray,
+                    color = AppTheme.colors.textMuted,
                     fontSize = 15.sp
                 )
             }
@@ -927,7 +931,7 @@ fun RecentTransactionCard(transaction: Transaction,selectedCurrency: String) {
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp)),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = AppTheme.colors.card),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
         shape = RoundedCornerShape(12.dp)
     ) {
@@ -972,7 +976,7 @@ fun RecentTransactionCard(transaction: Transaction,selectedCurrency: String) {
                             text = if (titleText.isNotBlank() && titleText != "-") titleText else categoryText,
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFF1E293B),
+                            color = AppTheme.colors.textPrimary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -983,13 +987,13 @@ fun RecentTransactionCard(transaction: Transaction,selectedCurrency: String) {
                                 modifier = Modifier
                                     .size(4.dp)
                                     .clip(CircleShape)
-                                    .background(Color(0xFFCBD5E1))
+                                    .background(AppTheme.colors.dot)
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
                                 text = categoryText,
                                 fontSize = 12.sp,
-                                color = Color(0xFF64748B)
+                                color = AppTheme.colors.textSecondary
                             )
                         }
                     }
@@ -1066,7 +1070,7 @@ fun DynamicAlertTicker(alerts: List<AlertItem>) {
         modifier = Modifier
             .fillMaxWidth()
             .shadow(2.dp, RoundedCornerShape(12.dp))
-            .background(Color(0xFFFFF9C4), RoundedCornerShape(12.dp)) // হালকা হলুদ ব্যাকগ্রাউন্ড
+            .background(themed(Color(0xFFFFF9C4), DarkTint.amber), RoundedCornerShape(12.dp)) // হালকা হলুদ ব্যাকগ্রাউন্ড
             .clickable { /* ভবিষ্যতে আপডেটের পপ-আপ আসবে */ }
             .padding(horizontal = 16.dp, vertical = 12.dp),
         contentAlignment = Alignment.CenterStart
@@ -1090,9 +1094,9 @@ fun DynamicAlertTicker(alerts: List<AlertItem>) {
                 if (alerts.isNotEmpty() && targetIndex < alerts.size) {
                     val alert = alerts[targetIndex]
                     val color = when (alert.type) {
-                        AlertType.UPCOMING -> Color.DarkGray
+                        AlertType.UPCOMING -> themed(Color.DarkGray, AppTheme.colors.textStrong)
                         AlertType.TODAY -> Color(0xFFFF9800)
-                        AlertType.OVERDUE -> Color.Red
+                        AlertType.OVERDUE -> AppTheme.colors.danger
                     }
                     Text(
                         text = alert.message,
@@ -1124,7 +1128,7 @@ fun QuickShortcutsSection(navController: NavController) {
         GridShortcut(stringResource(R.string.btn_add_income_short), Icons.Rounded.Add, Color(0xFF10B981), "add_income"),
         GridShortcut(stringResource(R.string.btn_add_expense_short), Icons.Rounded.Add, Color(0xFFF43F5E), "add_expense"),
         GridShortcut(stringResource(R.string.shortcut_income_expense), Icons.Rounded.AccountBalanceWallet, Color(0xFF3B82F6), "income_expense"),
-        GridShortcut(stringResource(R.string.shortcut_debt_credit), Icons.Rounded.Handshake, Color(0xFF9C27B0), "debt_credit"),
+        GridShortcut(stringResource(R.string.shortcut_debt_credit), Icons.Rounded.Handshake, themed(Color(0xFF9C27B0), Color(0xFFD07BE0)), "debt_credit"),
         GridShortcut(stringResource(R.string.shortcut_budget), Icons.Rounded.PieChart, Color(0xFFF59E0B), "budget_screen"),
         GridShortcut(stringResource(R.string.shortcut_rough_khata), Icons.Rounded.Draw, Color(0xFF8B5CF6), "rough_khata"),
         GridShortcut(stringResource(R.string.shortcut_shopping_list), Icons.Rounded.ShoppingCart, Color(0xFF0D9488), "shopping_list")
@@ -1152,9 +1156,9 @@ fun QuickShortcutsSection(navController: NavController) {
                 .background(
                     Brush.verticalGradient(
                         colors = listOf(
-                            MaterialTheme.colorScheme.background, // একদম সলিড ব্যাকগ্রাউন্ড থেকে শুরু
-                            MaterialTheme.colorScheme.background.copy(alpha = 0.5f), // হালকা ব্লেন্ড
-                            Color.Transparent // পুরোপুরি স্বচ্ছ হয়ে শর্টকাটগুলো দেখাবে
+                            AppTheme.colors.canvas, // একদম সলিড ব্যাকগ্রাউন্ড থেকে শুরু
+                            AppTheme.colors.canvas.copy(alpha = 0.5f), // হালকা ব্লেন্ড
+                            AppTheme.colors.canvas.copy(alpha = 0f) // পুরোপুরি স্বচ্ছ হয়ে শর্টকাটগুলো দেখাবে
                         )
                     )
                 )
@@ -1224,9 +1228,9 @@ fun QuickShortcutsSection(navController: NavController) {
                                 .background(
                                     Brush.verticalGradient(
                                         colors = listOf(
-                                            Color.Transparent,
-                                            MaterialTheme.colorScheme.background.copy(alpha = 0.6f),
-                                            MaterialTheme.colorScheme.background // 🔥 হার্ডকোড কালারের বদলে ডাইনামিক থিম কালার
+                                            AppTheme.colors.canvas.copy(alpha = 0f),
+                                            AppTheme.colors.canvas.copy(alpha = 0.6f),
+                                            AppTheme.colors.canvas // 🔥 হার্ডকোড কালারের বদলে ডাইনামিক থিম কালার
                                         )
                                     )
                                 )
@@ -1254,7 +1258,7 @@ fun QuickShortcutsSection(navController: NavController) {
                     modifier = Modifier
                         .shadow(6.dp, RoundedCornerShape(50))
                         .clip(RoundedCornerShape(50))
-                        .background(Color.White)
+                        .background(AppTheme.colors.card)
                         .border(
                             1.dp,
                             MaterialTheme.colorScheme.primary.copy(alpha = 0.2f),
@@ -1438,12 +1442,12 @@ fun CustomUnevenPieChart(income: Float, expense: Float, balance: Float) {
 
     if (totalVolume == 0f) {
         Box(
-            modifier = Modifier.fillMaxSize().background(Color(0xFFF8F9FA), RoundedCornerShape(16.dp)),
+            modifier = Modifier.fillMaxSize().background(themed(Color(0xFFF8F9FA), AppTheme.colors.surfaceMuted), RoundedCornerShape(16.dp)),
             contentAlignment = Alignment.Center
         ) {
             Text(
                 text = stringResource(R.string.msg_no_data_pie_chart),
-                color = Color.Gray,
+                color = AppTheme.colors.textMuted,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Medium
             )
@@ -1473,6 +1477,7 @@ fun CustomUnevenPieChart(income: Float, expense: Float, balance: Float) {
 
     LaunchedEffect(key1 = totalVolume) { animationPlayed = true }
 
+    val sliceLabelColor = themed(Color.DarkGray, AppTheme.colors.textStrong)
     Canvas(modifier = Modifier.fillMaxSize().padding(32.dp)) {
         val canvasCenter = center
         val maxRadius = size.minDimension / 2f
@@ -1520,7 +1525,7 @@ fun CustomUnevenPieChart(income: Float, expense: Float, balance: Float) {
 
                 val labelText = textMeasurer.measure(
                     text = slice.name,
-                    style = TextStyle(color = Color.DarkGray, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    style = TextStyle(color = sliceLabelColor, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 )
 
                 val textX = if (cos(midAngle) >= 0) endX + 5f else endX - labelText.size.width - 5f

@@ -1,5 +1,6 @@
 package com.almamun252.nikhuthisab.view
 
+import com.almamun252.nikhuthisab.ui.theme.AppTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -49,7 +50,7 @@ fun LanguageSelectionScreen(navController: NavController) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFFF8FAFC))
+            .background(AppTheme.colors.background)
             .verticalScroll(rememberScrollState())
             .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -69,9 +70,9 @@ fun LanguageSelectionScreen(navController: NavController) {
             text = "Choose your language",
             fontSize = 20.sp,
             fontWeight = FontWeight.Bold,
-            color = Color(0xFF1E293B)
+            color = AppTheme.colors.textPrimary
         )
-        Text(text = "আপনার ভাষা নির্বাচন করুন", fontSize = 16.sp, color = Color.Gray)
+        Text(text = "আপনার ভাষা নির্বাচন করুন", fontSize = 16.sp, color = AppTheme.colors.textMuted)
 
         Spacer(modifier = Modifier.height(24.dp))
 
@@ -85,7 +86,7 @@ fun LanguageSelectionScreen(navController: NavController) {
             text = if (selectedLanguage == "bn") "আপনার মুদ্রা নির্বাচন করুন" else "Choose your currency",
             fontSize = 20.sp,
             fontWeight = FontWeight.Bold,
-            color = Color(0xFF1E293B)
+            color = AppTheme.colors.textPrimary
         )
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -106,9 +107,9 @@ fun LanguageSelectionScreen(navController: NavController) {
                 shape = RoundedCornerShape(12.dp),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = Color(0xFF10B981),
-                    unfocusedBorderColor = Color.LightGray,
-                    focusedContainerColor = Color.White,
-                    unfocusedContainerColor = Color.White
+                    unfocusedBorderColor = AppTheme.colors.outline,
+                    focusedContainerColor = AppTheme.colors.card,
+                    unfocusedContainerColor = AppTheme.colors.card
                 ),
                 singleLine = true
             )
@@ -116,7 +117,7 @@ fun LanguageSelectionScreen(navController: NavController) {
             ExposedDropdownMenu(
                 expanded = expanded,
                 onDismissRequest = { expanded = false },
-                modifier = Modifier.background(Color.White).fillMaxHeight(0.5f)
+                modifier = Modifier.background(AppTheme.colors.card).fillMaxHeight(0.5f)
             ) {
                 filteredCurrencies.forEach { currency ->
                     DropdownMenuItem(
@@ -145,7 +146,7 @@ fun LanguageSelectionScreen(navController: NavController) {
             modifier = Modifier.fillMaxWidth().height(56.dp),
             shape = RoundedCornerShape(16.dp),
             enabled = isButtonEnabled,
-            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF10B981), disabledContainerColor = Color.LightGray)
+            colors = ButtonDefaults.buttonColors(contentColor = Color.White, containerColor = Color(0xFF10B981), disabledContainerColor = AppTheme.colors.outline)
         ) {
             Text(
                 text = if (selectedLanguage == "bn") "সামনে এগিয়ে যান" else "Continue",
@@ -162,14 +163,14 @@ fun LanguageCard(title: String, subtitle: String, isSelected: Boolean, onClick: 
     val themeColor = Color(0xFF10B981)
     Row(
         modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
-            .background(if (isSelected) themeColor.copy(0.1f) else Color.White)
-            .border(2.dp, if (isSelected) themeColor else Color.LightGray.copy(0.5f), RoundedCornerShape(16.dp))
+            .background(if (isSelected) themeColor.copy(0.1f) else AppTheme.colors.card)
+            .border(2.dp, if (isSelected) themeColor else AppTheme.colors.outline.copy(0.5f), RoundedCornerShape(16.dp))
             .clickable { onClick() }.padding(20.dp),
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Column {
             Text(text = title, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-            Text(text = subtitle, fontSize = 14.sp, color = Color.Gray)
+            Text(text = subtitle, fontSize = 14.sp, color = AppTheme.colors.textMuted)
         }
         if (isSelected) Icon(Icons.Rounded.CheckCircle, null, tint = themeColor, modifier = Modifier.size(28.dp))
     }

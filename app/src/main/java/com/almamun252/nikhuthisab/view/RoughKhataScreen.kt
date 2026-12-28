@@ -33,6 +33,9 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.almamun252.nikhuthisab.R
+import com.almamun252.nikhuthisab.ui.theme.AppTheme
+import com.almamun252.nikhuthisab.ui.theme.DarkTint
+import com.almamun252.nikhuthisab.ui.theme.themed
 import com.almamun252.nikhuthisab.data.LanguagePreferences // 🔥 এটি যুক্ত করা হয়েছে
 import com.almamun252.nikhuthisab.model.RoughTransaction
 import com.almamun252.nikhuthisab.viewmodel.RoughViewModel
@@ -82,11 +85,11 @@ fun RoughKhataScreen(
     )
 
     val totalAmount = roughTransactions.sumOf { it.amount }
-    val themeColor = Color(0xFF6366F1) // Indigo/Purple theme for Rough Khata
-    val lightThemeColor = Color(0xFFEEF2FF)
+    val themeColor = themed(Color(0xFF6366F1), Color(0xFF7479F5)) // Indigo/Purple theme for Rough Khata
+    val lightThemeColor = themed(Color(0xFFEEF2FF), DarkTint.indigo)
 
     Scaffold(
-        containerColor = Color(0xFFF8FAFC),
+        containerColor = AppTheme.colors.background,
         floatingActionButton = {
             AnimatedVisibility(
                 visible = isVisible,
@@ -122,7 +125,7 @@ fun RoughKhataScreen(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(Color.White)
+                    .background(AppTheme.colors.card)
                     .padding(top = 16.dp, bottom = 16.dp)
             ) {
                 Row(
@@ -135,23 +138,23 @@ fun RoughKhataScreen(
                             modifier = Modifier
                                 .size(44.dp)
                                 .clip(RoundedCornerShape(14.dp))
-                                .background(Color(0xFFF1F5F9))
+                                .background(AppTheme.colors.surfaceMuted)
                                 .clickable { navController.popBackStack() },
                             contentAlignment = Alignment.Center
                         ) {
-                            Icon(Icons.Rounded.ArrowBackIosNew, contentDescription = stringResource(R.string.desc_back), tint = Color(0xFF334155))
+                            Icon(Icons.Rounded.ArrowBackIosNew, contentDescription = stringResource(R.string.desc_back), tint = AppTheme.colors.textStrong)
                         }
                         Spacer(modifier = Modifier.width(16.dp))
                         Column {
-                            Text(stringResource(R.string.title_rough_khata), fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFF1E293B))
-                            Text(stringResource(R.string.subtitle_rough_khata), fontSize = 13.sp, color = Color.Gray, fontWeight = FontWeight.Medium)
+                            Text(stringResource(R.string.title_rough_khata), fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, color = AppTheme.colors.textPrimary)
+                            Text(stringResource(R.string.subtitle_rough_khata), fontSize = 13.sp, color = AppTheme.colors.textMuted, fontWeight = FontWeight.Medium)
                         }
                     }
 
                     if (roughTransactions.isNotEmpty()) {
                         IconButton(
                             onClick = { showClearDialog = true },
-                            modifier = Modifier.background(Color(0xFFFEF2F2), CircleShape)
+                            modifier = Modifier.background(themed(Color(0xFFFEF2F2), DarkTint.red), CircleShape)
                         ) {
                             Icon(Icons.Filled.DeleteSweep, contentDescription = stringResource(R.string.desc_clear_all), tint = Color(0xFFEF4444))
                         }
@@ -193,9 +196,9 @@ fun RoughKhataScreen(
                             Icon(Icons.Rounded.Draw, contentDescription = null, tint = themeColor.copy(alpha = 0.6f), modifier = Modifier.size(50.dp))
                         }
                         Spacer(modifier = Modifier.height(20.dp))
-                        Text(stringResource(R.string.msg_rough_empty), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color(0xFF64748B))
+                        Text(stringResource(R.string.msg_rough_empty), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = AppTheme.colors.textSecondary)
                         Spacer(modifier = Modifier.height(8.dp))
-                        Text(stringResource(R.string.msg_rough_empty_desc), fontSize = 14.sp, color = Color.Gray)
+                        Text(stringResource(R.string.msg_rough_empty_desc), fontSize = 14.sp, color = AppTheme.colors.textMuted)
                     }
                 }
             } else {
@@ -221,7 +224,7 @@ fun RoughKhataScreen(
         if (showAddDialog) {
             AlertDialog(
                 onDismissRequest = { showAddDialog = false },
-                containerColor = Color.White,
+                containerColor = AppTheme.colors.card,
                 title = { Text(stringResource(R.string.btn_new_rough_khata), fontWeight = FontWeight.Bold) },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -240,7 +243,7 @@ fun RoughKhataScreen(
                                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = categoryExpanded) },
                                 colors = OutlinedTextFieldDefaults.colors(
                                     focusedBorderColor = themeColor,
-                                    unfocusedBorderColor = Color.LightGray.copy(alpha = 0.8f),
+                                    unfocusedBorderColor = AppTheme.colors.outline.copy(alpha = 0.8f),
                                     focusedContainerColor = Color.Transparent,
                                     unfocusedContainerColor = Color.Transparent
                                 )
@@ -248,7 +251,7 @@ fun RoughKhataScreen(
                             ExposedDropdownMenu(
                                 expanded = categoryExpanded,
                                 onDismissRequest = { categoryExpanded = false },
-                                modifier = Modifier.background(Color.White)
+                                modifier = Modifier.background(AppTheme.colors.card)
                             ) {
                                 availableCategories.forEach { cat ->
                                     DropdownMenuItem(
@@ -267,7 +270,7 @@ fun RoughKhataScreen(
                             onValueChange = { inputTitle = it },
                             label = stringResource(R.string.label_rough_name_hint),
                             themeColor = themeColor,
-                            labelBackgroundColor = Color.White
+                            labelBackgroundColor = AppTheme.colors.card
                         )
 
                         RoughKhataFloatingTextField(
@@ -278,7 +281,7 @@ fun RoughKhataScreen(
                             // 🔥 ডাইনামিক কারেন্সি
                             leadingIcon = { Text(selectedCurrency, fontWeight = FontWeight.Bold, color = themeColor, modifier = Modifier.padding(start = 12.dp)) },
                             themeColor = themeColor,
-                            labelBackgroundColor = Color.White
+                            labelBackgroundColor = AppTheme.colors.card
                         )
 
                         RoughKhataFloatingTextField(
@@ -286,7 +289,7 @@ fun RoughKhataScreen(
                             onValueChange = { inputNote = it },
                             label = stringResource(R.string.label_detailed_note_optional),
                             themeColor = themeColor,
-                            labelBackgroundColor = Color.White
+                            labelBackgroundColor = AppTheme.colors.card
                         )
                     }
                 },
@@ -309,12 +312,12 @@ fun RoughKhataScreen(
                                 Toast.makeText(context, context.getString(R.string.msg_enter_valid_info), Toast.LENGTH_SHORT).show()
                             }
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = themeColor),
+                        colors = ButtonDefaults.buttonColors(contentColor = Color.White, containerColor = themeColor),
                         shape = RoundedCornerShape(12.dp)
                     ) { Text(stringResource(R.string.btn_add), fontWeight = FontWeight.Bold) }
                 },
                 dismissButton = {
-                    TextButton(onClick = { showAddDialog = false }) { Text(stringResource(R.string.btn_cancel), color = Color.Gray) }
+                    TextButton(onClick = { showAddDialog = false }) { Text(stringResource(R.string.btn_cancel), color = AppTheme.colors.textMuted) }
                 }
             )
         }
@@ -323,7 +326,7 @@ fun RoughKhataScreen(
         if (transferConfirmDialogItem != null) {
             AlertDialog(
                 onDismissRequest = { transferConfirmDialogItem = null },
-                containerColor = Color.White,
+                containerColor = AppTheme.colors.card,
                 icon = { Icon(Icons.Rounded.AccountBalanceWallet, contentDescription = null, tint = themeColor, modifier = Modifier.size(40.dp)) },
                 title = { Text(stringResource(R.string.title_move_to_main_confirm), fontWeight = FontWeight.Bold) },
                 text = { Text(stringResource(R.string.msg_move_to_main_desc, transferConfirmDialogItem?.category ?: "")) },
@@ -334,11 +337,11 @@ fun RoughKhataScreen(
                             transferConfirmDialogItem = null
                             Toast.makeText(context, context.getString(R.string.msg_moved_to_main_success), Toast.LENGTH_SHORT).show()
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = themeColor)
+                        colors = ButtonDefaults.buttonColors(contentColor = Color.White, containerColor = themeColor)
                     ) { Text(stringResource(R.string.btn_yes_add), fontWeight = FontWeight.Bold) }
                 },
                 dismissButton = {
-                    TextButton(onClick = { transferConfirmDialogItem = null }) { Text(stringResource(R.string.btn_cancel), color = Color.Gray) }
+                    TextButton(onClick = { transferConfirmDialogItem = null }) { Text(stringResource(R.string.btn_cancel), color = AppTheme.colors.textMuted) }
                 }
             )
         }
@@ -347,7 +350,7 @@ fun RoughKhataScreen(
         if (showClearDialog) {
             AlertDialog(
                 onDismissRequest = { showClearDialog = false },
-                containerColor = Color.White,
+                containerColor = AppTheme.colors.card,
                 title = { Text(stringResource(R.string.title_clear_all_rough), color = Color(0xFFEF4444), fontWeight = FontWeight.Bold) },
                 text = { Text(stringResource(R.string.msg_clear_all_rough_desc)) },
                 confirmButton = {
@@ -357,11 +360,11 @@ fun RoughKhataScreen(
                             showClearDialog = false
                             Toast.makeText(context, context.getString(R.string.msg_all_deleted_successfully), Toast.LENGTH_SHORT).show()
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFEF4444))
+                        colors = ButtonDefaults.buttonColors(contentColor = Color.White, containerColor = Color(0xFFEF4444))
                     ) { Text(stringResource(R.string.btn_yes_delete), fontWeight = FontWeight.Bold) }
                 },
                 dismissButton = {
-                    TextButton(onClick = { showClearDialog = false }) { Text(stringResource(R.string.btn_cancel), color = Color.Gray) }
+                    TextButton(onClick = { showClearDialog = false }) { Text(stringResource(R.string.btn_cancel), color = AppTheme.colors.textMuted) }
                 }
             )
         }
@@ -381,7 +384,7 @@ fun RoughTransactionCard(
 
     Card(
         modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = AppTheme.colors.card),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
         shape = RoundedCornerShape(14.dp)
     ) {
@@ -407,14 +410,14 @@ fun RoughTransactionCard(
                             text = transaction.title,
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFF1E293B),
+                            color = AppTheme.colors.textPrimary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(text = transaction.category, fontSize = 12.sp, color = Color(0xFF64748B), fontWeight = FontWeight.Medium)
-                            Text(text = " • $dateString", fontSize = 11.sp, color = Color.LightGray)
+                            Text(text = transaction.category, fontSize = 12.sp, color = AppTheme.colors.textSecondary, fontWeight = FontWeight.Medium)
+                            Text(text = " • $dateString", fontSize = 11.sp, color = themed(Color.LightGray, AppTheme.colors.textFaint))
                         }
 
                         // নোট থাকলে দেখাবে
@@ -423,7 +426,7 @@ fun RoughTransactionCard(
                             Text(
                                 text = stringResource(R.string.label_note_prefix, transaction.note),
                                 fontSize = 12.sp,
-                                color = Color(0xFF94A3B8),
+                                color = AppTheme.colors.textFaint,
                                 maxLines = 2,
                                 overflow = TextOverflow.Ellipsis
                             )
@@ -445,7 +448,7 @@ fun RoughTransactionCard(
                         modifier = Modifier
                             .size(28.dp)
                             .clip(CircleShape)
-                            .background(Color(0xFFFEF2F2))
+                            .background(themed(Color(0xFFFEF2F2), DarkTint.red))
                             .clickable { onDeleteClick() },
                         contentAlignment = Alignment.Center
                     ) {
@@ -459,7 +462,7 @@ fun RoughTransactionCard(
             // Magic Transfer / Status Badge
             if (isMoved) {
                 Box(
-                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(Color(0xFFECFDF5)).padding(8.dp),
+                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(themed(Color(0xFFECFDF5), DarkTint.green)).padding(8.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -500,7 +503,7 @@ private fun RoughKhataFloatingTextField(
     textStyle: TextStyle = LocalTextStyle.current,
     shape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(12.dp),
     themeColor: Color,
-    labelBackgroundColor: Color = Color.White
+    labelBackgroundColor: Color = AppTheme.colors.card
 ) {
     Box(modifier = modifier.fillMaxWidth().padding(top = 8.dp)) {
         OutlinedTextField(
@@ -513,7 +516,7 @@ private fun RoughKhataFloatingTextField(
             shape = shape,
             colors = OutlinedTextFieldDefaults.colors(
                 focusedBorderColor = themeColor,
-                unfocusedBorderColor = Color.LightGray.copy(alpha = 0.8f),
+                unfocusedBorderColor = AppTheme.colors.outline.copy(alpha = 0.8f),
                 focusedContainerColor = Color.Transparent,
                 unfocusedContainerColor = Color.Transparent
             ),

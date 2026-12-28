@@ -40,6 +40,9 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.almamun252.nikhuthisab.R
+import com.almamun252.nikhuthisab.ui.theme.AppTheme
+import com.almamun252.nikhuthisab.ui.theme.DarkTint
+import com.almamun252.nikhuthisab.ui.theme.themed
 import com.almamun252.nikhuthisab.data.LanguagePreferences // 🔥 এটি যুক্ত করা হয়েছে
 import com.almamun252.nikhuthisab.model.DebtSettlementText
 import com.almamun252.nikhuthisab.model.Transaction
@@ -132,9 +135,9 @@ fun DebtCreditScreen(
 
     // Modern Premium Colors
     val themeColor = if (selectedTabIndex == 0) Color(0xFF10B981) else Color(0xFFF43F5E) // Emerald (পাওনা) vs Rose (দেনা)
-    val lightThemeColor = if (selectedTabIndex == 0) Color(0xFFD1FAE5) else Color(0xFFFEE2E2)
-    val darkThemeColor = if (selectedTabIndex == 0) Color(0xFF047857) else Color(0xFFBE123C)
-    val bgColor = Color(0xFFF8FAFC) // Very Light Slate Background
+    val lightThemeColor = if (selectedTabIndex == 0) themed(Color(0xFFD1FAE5), DarkTint.green) else themed(Color(0xFFFEE2E2), DarkTint.red)
+    val darkThemeColor = if (selectedTabIndex == 0) themed(Color(0xFF047857), Color(0xFF6EE7B7)) else themed(Color(0xFFBE123C), Color(0xFFFDA4AF))
+    val bgColor = AppTheme.colors.background // Very Light Slate Background
 
     // Bottom Sheet States
     var selectedTransaction by remember { mutableStateOf<Transaction?>(null) }
@@ -186,7 +189,7 @@ fun DebtCreditScreen(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(Color.White)
+                    .background(AppTheme.colors.card)
                     .padding(top = 16.dp, bottom = 16.dp)
             ) {
                 Row(
@@ -197,18 +200,18 @@ fun DebtCreditScreen(
                         modifier = Modifier
                             .size(44.dp)
                             .clip(RoundedCornerShape(14.dp))
-                            .background(Color(0xFFF1F5F9))
+                            .background(AppTheme.colors.surfaceMuted)
                             .clickable { navController.popBackStack() },
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(Icons.Rounded.ArrowBackIosNew, contentDescription = stringResource(R.string.desc_back), tint = Color(0xFF334155))
+                        Icon(Icons.Rounded.ArrowBackIosNew, contentDescription = stringResource(R.string.desc_back), tint = AppTheme.colors.textStrong)
                     }
                     Spacer(modifier = Modifier.width(16.dp))
                     Text(
                         text = stringResource(R.string.title_debt_credit_ledger),
                         fontSize = 24.sp,
                         fontWeight = FontWeight.ExtraBold,
-                        color = Color(0xFF1E293B)
+                        color = AppTheme.colors.textPrimary
                     )
                 }
             }
@@ -233,15 +236,15 @@ fun DebtCreditScreen(
                         OutlinedTextField(
                             value = searchQuery,
                             onValueChange = { searchQuery = it },
-                            placeholder = { Text(if (selectedTabIndex == 0) stringResource(R.string.hint_search_receivable) else stringResource(R.string.hint_search_payable), color = Color.Gray, fontSize = 14.sp) },
+                            placeholder = { Text(if (selectedTabIndex == 0) stringResource(R.string.hint_search_receivable) else stringResource(R.string.hint_search_payable), color = AppTheme.colors.textMuted, fontSize = 14.sp) },
                             leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = "Search", tint = themeColor) },
                             modifier = Modifier.weight(1f).height(52.dp), // Compact height
                             shape = RoundedCornerShape(14.dp),
                             colors = OutlinedTextFieldDefaults.colors(
                                 focusedBorderColor = themeColor,
-                                unfocusedBorderColor = Color.LightGray.copy(alpha = 0.5f),
-                                focusedContainerColor = Color.White,
-                                unfocusedContainerColor = Color.White
+                                unfocusedBorderColor = AppTheme.colors.outline.copy(alpha = 0.5f),
+                                focusedContainerColor = AppTheme.colors.card,
+                                unfocusedContainerColor = AppTheme.colors.card
                             ),
                             singleLine = true
                         )
@@ -346,12 +349,12 @@ fun DebtCreditScreen(
                                     Spacer(modifier = Modifier.height(20.dp))
                                     Text(
                                         text = if (selectedTabIndex == 0) stringResource(R.string.msg_no_receivable) else stringResource(R.string.msg_no_payable),
-                                        fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color(0xFF64748B)
+                                        fontSize = 18.sp, fontWeight = FontWeight.Bold, color = AppTheme.colors.textSecondary
                                     )
                                     Spacer(modifier = Modifier.height(8.dp))
                                     Text(
                                         text = stringResource(R.string.msg_click_bottom_button_to_add),
-                                        fontSize = 14.sp, color = Color.Gray, textAlign = TextAlign.Center
+                                        fontSize = 14.sp, color = AppTheme.colors.textMuted, textAlign = TextAlign.Center
                                     )
                                 }
                             }
@@ -387,7 +390,7 @@ fun DebtCreditScreen(
         ModalBottomSheet(
             onDismissRequest = { selectedTransaction = null },
             sheetState = sheetState,
-            containerColor = Color.White,
+            containerColor = AppTheme.colors.card,
             dragHandle = { BottomSheetDefaults.DragHandle() }
         ) {
             Column(
@@ -402,7 +405,7 @@ fun DebtCreditScreen(
                     Text(tx.title.take(1).uppercase(), fontWeight = FontWeight.ExtraBold, fontSize = 32.sp, color = themeColor)
                 }
                 Spacer(modifier = Modifier.height(16.dp))
-                Text(tx.title, fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Color(0xFF1E293B))
+                Text(tx.title, fontSize = 24.sp, fontWeight = FontWeight.Bold, color = AppTheme.colors.textPrimary)
 
                 if (isSettled) {
                     Spacer(modifier = Modifier.height(8.dp))
@@ -412,7 +415,7 @@ fun DebtCreditScreen(
                 }
 
                 Spacer(modifier = Modifier.height(24.dp))
-                HorizontalDivider(color = Color(0xFFF1F5F9))
+                HorizontalDivider(color = AppTheme.colors.surfaceMuted)
                 Spacer(modifier = Modifier.height(24.dp))
 
                 val sdf = SimpleDateFormat("dd MMM, yyyy  •  hh:mm a", Locale.getDefault())
@@ -422,14 +425,14 @@ fun DebtCreditScreen(
                     // 🔥 ডাইনামিক কারেন্সি পাস করা হয়েছে
                     DetailRow(icon = Icons.Rounded.AccountBalanceWallet, label = stringResource(R.string.label_total_amount), value = "$selectedCurrency${tx.amount.toInt()}", color = themeColor)
                     DetailRow(icon = Icons.Rounded.CheckCircle, label = stringResource(R.string.label_settled_amount), value = "$selectedCurrency${tx.settledAmount.toInt()}", color = Color(0xFF10B981))
-                    DetailRow(icon = Icons.Rounded.Pending, label = stringResource(R.string.label_remaining_amount), value = "$selectedCurrency${(tx.amount - tx.settledAmount).toInt()}", color = if (isSettled) Color.Gray else themeColor)
-                    DetailRow(icon = Icons.Rounded.CalendarToday, label = stringResource(R.string.label_date_time_given), value = sdf.format(Date(tx.date)), color = Color.Gray)
+                    DetailRow(icon = Icons.Rounded.Pending, label = stringResource(R.string.label_remaining_amount), value = "$selectedCurrency${(tx.amount - tx.settledAmount).toInt()}", color = if (isSettled) AppTheme.colors.textMuted else themeColor)
+                    DetailRow(icon = Icons.Rounded.CalendarToday, label = stringResource(R.string.label_date_time_given), value = sdf.format(Date(tx.date)), color = AppTheme.colors.textMuted)
                     if (tx.dueDate != null) {
                         val isOverdue = tx.dueDate < System.currentTimeMillis() && !isSettled
-                        DetailRow(icon = Icons.Rounded.EventBusy, label = stringResource(R.string.label_deadline), value = dueSdf.format(Date(tx.dueDate)), color = if (isOverdue) Color.Red else Color.Gray)
+                        DetailRow(icon = Icons.Rounded.EventBusy, label = stringResource(R.string.label_deadline), value = dueSdf.format(Date(tx.dueDate)), color = if (isOverdue) AppTheme.colors.danger else AppTheme.colors.textMuted)
                     }
                     if (!tx.note.isNullOrBlank()) {
-                        DetailRow(icon = Icons.Rounded.Subject, label = stringResource(R.string.label_note), value = tx.note, color = Color.Gray)
+                        DetailRow(icon = Icons.Rounded.Subject, label = stringResource(R.string.label_note), value = tx.note, color = AppTheme.colors.textMuted)
                     }
                 }
 
@@ -444,7 +447,7 @@ fun DebtCreditScreen(
                         },
                         modifier = Modifier.fillMaxWidth().height(56.dp),
                         shape = RoundedCornerShape(16.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = themeColor)
+                        colors = ButtonDefaults.buttonColors(contentColor = Color.White, containerColor = themeColor)
                     ) {
                         Icon(Icons.Rounded.Payments, contentDescription = null, tint = Color.White)
                         Spacer(modifier = Modifier.width(8.dp))
@@ -466,18 +469,18 @@ fun DebtCreditScreen(
                         },
                         modifier = Modifier.weight(1f).height(50.dp),
                         shape = RoundedCornerShape(14.dp),
-                        border = BorderStroke(1.dp, Color(0xFFE2E8F0))
+                        border = BorderStroke(1.dp, AppTheme.colors.border)
                     ) {
-                        Icon(Icons.Filled.Edit, contentDescription = "Edit", tint = Color(0xFF64748B))
+                        Icon(Icons.Filled.Edit, contentDescription = "Edit", tint = AppTheme.colors.textSecondary)
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text(stringResource(R.string.btn_edit), fontWeight = FontWeight.Bold, color = Color(0xFF64748B))
+                        Text(stringResource(R.string.btn_edit), fontWeight = FontWeight.Bold, color = AppTheme.colors.textSecondary)
                     }
                     OutlinedButton(
                         onClick = { showDeleteDialog = true },
                         modifier = Modifier.weight(1f).height(50.dp),
                         shape = RoundedCornerShape(14.dp),
-                        border = BorderStroke(1.dp, Color(0xFFFEE2E2)),
-                        colors = ButtonDefaults.outlinedButtonColors(containerColor = Color(0xFFFEF2F2))
+                        border = BorderStroke(1.dp, themed(Color(0xFFFEE2E2), DarkTint.red)),
+                        colors = ButtonDefaults.outlinedButtonColors(containerColor = themed(Color(0xFFFEF2F2), DarkTint.red))
                     ) {
                         Icon(Icons.Filled.Delete, contentDescription = "Delete", tint = Color(0xFFF43F5E))
                         Spacer(modifier = Modifier.width(8.dp))
@@ -490,7 +493,7 @@ fun DebtCreditScreen(
             if (showDeleteDialog) {
                 AlertDialog(
                     onDismissRequest = { showDeleteDialog = false },
-                    containerColor = Color.White,
+                    containerColor = AppTheme.colors.card,
                     title = { Text(stringResource(R.string.title_delete_transaction), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.error) },
                     text = { Text(stringResource(R.string.msg_confirm_delete_transaction)) },
                     confirmButton = {
@@ -501,7 +504,7 @@ fun DebtCreditScreen(
                                 selectedTransaction = null
                                 Toast.makeText(context, context.getString(R.string.msg_deleted_successfully), Toast.LENGTH_SHORT).show()
                             },
-                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
+                            colors = ButtonDefaults.buttonColors(contentColor = Color.White, containerColor = MaterialTheme.colorScheme.error),
                             shape = RoundedCornerShape(12.dp)
                         ) {
                             Text(stringResource(R.string.btn_yes_delete), fontWeight = FontWeight.Bold)
@@ -509,7 +512,7 @@ fun DebtCreditScreen(
                     },
                     dismissButton = {
                         TextButton(onClick = { showDeleteDialog = false }) {
-                            Text(stringResource(R.string.btn_cancel), color = Color.Gray, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.btn_cancel), color = AppTheme.colors.textMuted, fontWeight = FontWeight.Bold)
                         }
                     }
                 )
@@ -524,11 +527,11 @@ fun DebtCreditScreen(
 
         AlertDialog(
             onDismissRequest = { showPaymentDialog = null },
-            containerColor = Color.White,
-            title = { Text(stringResource(R.string.title_update_payment), fontWeight = FontWeight.Bold, color = Color(0xFF1E293B)) },
+            containerColor = AppTheme.colors.card,
+            title = { Text(stringResource(R.string.title_update_payment), fontWeight = FontWeight.Bold, color = AppTheme.colors.textPrimary) },
             text = {
                 Column {
-                    Text(stringResource(R.string.label_remaining_amount_with_value, remaining.toInt()), fontSize = 14.sp, color = Color(0xFF64748B), modifier = Modifier.padding(bottom = 16.dp))
+                    Text(stringResource(R.string.label_remaining_amount_with_value, remaining.toInt()), fontSize = 14.sp, color = AppTheme.colors.textSecondary, modifier = Modifier.padding(bottom = 16.dp))
                     OutlinedTextField(
                         value = paymentAmountInput,
                         onValueChange = { paymentAmountInput = it },
@@ -539,7 +542,7 @@ fun DebtCreditScreen(
                         singleLine = true,
                         // 🔥 ডাইনামিক কারেন্সি
                         leadingIcon = { Text(selectedCurrency, fontWeight = FontWeight.Bold, color = themeColor, modifier = Modifier.padding(start = 12.dp)) },
-                        colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = themeColor, unfocusedBorderColor = Color(0xFFE2E8F0))
+                        colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = themeColor, unfocusedBorderColor = AppTheme.colors.border)
                     )
                 }
             },
@@ -580,7 +583,7 @@ fun DebtCreditScreen(
                             Toast.makeText(context, context.getString(R.string.msg_enter_valid_amount), Toast.LENGTH_SHORT).show()
                         }
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = themeColor),
+                    colors = ButtonDefaults.buttonColors(contentColor = Color.White, containerColor = themeColor),
                     shape = RoundedCornerShape(12.dp)
                 ) {
                     Text(stringResource(R.string.btn_confirm), fontWeight = FontWeight.Bold)
@@ -588,7 +591,7 @@ fun DebtCreditScreen(
             },
             dismissButton = {
                 TextButton(onClick = { showPaymentDialog = null }) {
-                    Text(stringResource(R.string.btn_cancel), color = Color(0xFF64748B))
+                    Text(stringResource(R.string.btn_cancel), color = AppTheme.colors.textSecondary)
                 }
             }
         )
@@ -602,15 +605,15 @@ fun DebtCreditScreen(
 
         AlertDialog(
             onDismissRequest = { showCustomDateDialog = false },
-            containerColor = Color.White,
-            title = { Text(stringResource(R.string.title_select_date), fontWeight = FontWeight.Bold, color = Color(0xFF1E293B)) },
+            containerColor = AppTheme.colors.card,
+            title = { Text(stringResource(R.string.title_select_date), fontWeight = FontWeight.Bold, color = AppTheme.colors.textPrimary) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     OutlinedButton(
                         onClick = { showStartDatePicker = true },
                         modifier = Modifier.fillMaxWidth().height(56.dp),
                         shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = if (customStartDate != null) themeColor else Color.Gray)
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = if (customStartDate != null) themeColor else AppTheme.colors.textMuted)
                     ) {
                         Icon(Icons.Rounded.CalendarToday, contentDescription = null, modifier = Modifier.size(20.dp))
                         Spacer(modifier = Modifier.width(8.dp))
@@ -620,7 +623,7 @@ fun DebtCreditScreen(
                         onClick = { showEndDatePicker = true },
                         modifier = Modifier.fillMaxWidth().height(56.dp),
                         shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = if (customEndDate != null) themeColor else Color.Gray)
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = if (customEndDate != null) themeColor else AppTheme.colors.textMuted)
                     ) {
                         Icon(Icons.Rounded.CalendarToday, contentDescription = null, modifier = Modifier.size(20.dp))
                         Spacer(modifier = Modifier.width(8.dp))
@@ -642,7 +645,7 @@ fun DebtCreditScreen(
                     customStartDate = null
                     customEndDate = null
                 }) {
-                    Text(stringResource(R.string.btn_cancel), color = Color.Gray)
+                    Text(stringResource(R.string.btn_cancel), color = AppTheme.colors.textMuted)
                 }
             }
         )
@@ -659,7 +662,7 @@ fun DebtCreditScreen(
                     showStartDatePicker = false
                 }) { Text(stringResource(R.string.btn_ok), fontWeight = FontWeight.Bold, color = themeColor) }
             },
-            dismissButton = { TextButton(onClick = { showStartDatePicker = false }) { Text(stringResource(R.string.btn_cancel), color = Color.Gray) } }
+            dismissButton = { TextButton(onClick = { showStartDatePicker = false }) { Text(stringResource(R.string.btn_cancel), color = AppTheme.colors.textMuted) } }
         ) { DatePicker(state = datePickerState, title = { Text(stringResource(R.string.title_start_date), modifier = Modifier.padding(16.dp)) }) }
     }
 
@@ -673,7 +676,7 @@ fun DebtCreditScreen(
                     showEndDatePicker = false
                 }) { Text(stringResource(R.string.btn_ok), fontWeight = FontWeight.Bold, color = themeColor) }
             },
-            dismissButton = { TextButton(onClick = { showEndDatePicker = false }) { Text(stringResource(R.string.btn_cancel), color = Color.Gray) } }
+            dismissButton = { TextButton(onClick = { showEndDatePicker = false }) { Text(stringResource(R.string.btn_cancel), color = AppTheme.colors.textMuted) } }
         ) { DatePicker(state = datePickerState, title = { Text(stringResource(R.string.title_end_date), modifier = Modifier.padding(16.dp)) }) }
     }
 }
@@ -684,7 +687,7 @@ fun DebtCreditCompactToggle(selectedIndex: Int, onTabSelected: (Int) -> Unit, th
     Row(
         modifier = Modifier
             .clip(RoundedCornerShape(50))
-            .background(Color.White.copy(alpha = 0.5f))
+            .background(AppTheme.colors.toggleTrack)
             .padding(4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -701,7 +704,7 @@ fun DebtCreditCompactToggle(selectedIndex: Int, onTabSelected: (Int) -> Unit, th
             ) {
                 Text(
                     text = title,
-                    color = if (isSelected) Color.White else Color(0xFF64748B),
+                    color = if (isSelected) Color.White else AppTheme.colors.textSecondary,
                     fontWeight = FontWeight.Bold,
                     fontSize = 13.sp
                 )
@@ -729,10 +732,10 @@ private fun SharedDateRangeFilter(selectedOption: String, themeColor: Color, mod
             onClick = { expanded = true },
             modifier = Modifier.fillMaxWidth().height(52.dp),
             shape = RoundedCornerShape(14.dp),
-            border = BorderStroke(1.dp, Color.LightGray.copy(alpha = 0.5f)),
+            border = BorderStroke(1.dp, AppTheme.colors.outline.copy(alpha = 0.5f)),
             colors = ButtonDefaults.outlinedButtonColors(
                 contentColor = themeColor,
-                containerColor = Color.White
+                containerColor = AppTheme.colors.card
             ),
             contentPadding = PaddingValues(horizontal = 12.dp)
         ) {
@@ -750,7 +753,7 @@ private fun SharedDateRangeFilter(selectedOption: String, themeColor: Color, mod
         DropdownMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false },
-            modifier = Modifier.background(Color.White)
+            modifier = Modifier.background(AppTheme.colors.card)
         ) {
             options.forEach { selectionOption ->
                 DropdownMenuItem(
@@ -758,7 +761,7 @@ private fun SharedDateRangeFilter(selectedOption: String, themeColor: Color, mod
                         Text(
                             text = selectionOption,
                             fontWeight = if (selectedOption == selectionOption) FontWeight.Bold else FontWeight.Normal,
-                            color = if (selectedOption == selectionOption) themeColor else Color(0xFF1E293B)
+                            color = if (selectedOption == selectionOption) themeColor else AppTheme.colors.textPrimary
                         )
                     },
                     onClick = {
@@ -789,7 +792,7 @@ fun ModernDebtCreditCard(transaction: Transaction, themeColor: Color, selectedCu
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
             .clickable { onClick() },
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = AppTheme.colors.card),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
         shape = RoundedCornerShape(12.dp)
     ) {
@@ -841,19 +844,19 @@ fun ModernDebtCreditCard(transaction: Transaction, themeColor: Color, selectedCu
                                 text = if (titleText.isNotBlank() && titleText != "-") titleText else categoryText,
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = Color(0xFF1E293B),
+                                color = AppTheme.colors.textPrimary,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
 
                             Spacer(modifier = Modifier.width(6.dp))
-                            Box(modifier = Modifier.size(4.dp).clip(CircleShape).background(Color(0xFFCBD5E1)))
+                            Box(modifier = Modifier.size(4.dp).clip(CircleShape).background(AppTheme.colors.dot))
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
                                 text = if (isSettled) stringResource(R.string.status_settled_short) else stringResource(R.string.label_remaining_short, remaining.toInt()),
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Medium,
-                                color = if (isSettled) Color(0xFF10B981) else Color(0xFF64748B),
+                                color = if (isSettled) Color(0xFF10B981) else AppTheme.colors.textSecondary,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
@@ -924,7 +927,7 @@ fun ModernDebtCreditCard(transaction: Transaction, themeColor: Color, selectedCu
                         progress = { animProgress },
                         modifier = Modifier.weight(1f).height(6.dp).clip(RoundedCornerShape(50)),
                         color = themeColor,
-                        trackColor = Color(0xFFF1F5F9),
+                        trackColor = AppTheme.colors.surfaceMuted,
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text("${(animProgress * 100).toInt()}%", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = themeColor)
@@ -942,8 +945,8 @@ fun DetailRow(icon: androidx.compose.ui.graphics.vector.ImageVector, label: Stri
         }
         Spacer(modifier = Modifier.width(16.dp))
         Column(modifier = Modifier.weight(1f)) {
-            Text(label, fontSize = 12.sp, color = Color(0xFF64748B), fontWeight = FontWeight.Medium)
-            Text(value, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Color(0xFF1E293B))
+            Text(label, fontSize = 12.sp, color = AppTheme.colors.textSecondary, fontWeight = FontWeight.Medium)
+            Text(value, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = AppTheme.colors.textPrimary)
         }
     }
 }

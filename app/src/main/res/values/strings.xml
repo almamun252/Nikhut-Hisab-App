@@ -380,4 +380,10 @@
     <string name="backup_conflict_desc">Google Drive has a different backup with %1$d records. This phone has %2$d. If you continue, the old backup will be lost. To get the old records back, cancel and choose Restore Data.</string>
     <string name="backup_conflict_unreadable_desc">The backup in Google Drive could not be read. If you continue, it will be replaced by the data on this phone.</string>
     <string name="btn_replace_old_backup">Replace backup</string>
+
+    <!-- Theme -->
+    <string name="theme_title">Theme</string>
+    <string name="theme_system">Same as phone</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
 </resources>

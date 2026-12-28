@@ -42,6 +42,9 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.almamun252.nikhuthisab.R
+import com.almamun252.nikhuthisab.ui.theme.AppTheme
+import com.almamun252.nikhuthisab.ui.theme.DarkTint
+import com.almamun252.nikhuthisab.ui.theme.themed
 import com.almamun252.nikhuthisab.data.LanguagePreferences // 🔥 এটি যুক্ত করা হয়েছে
 import com.almamun252.nikhuthisab.model.Transaction
 import com.almamun252.nikhuthisab.viewmodel.TransactionViewModel
@@ -102,8 +105,8 @@ fun AddTransactionScreen(
 
     // আধুনিক থিম কালার এবং স্ক্রিনের ব্যাকগ্রাউন্ড কালার
     val themeColor = if (isIncome) Color(0xFF4CAF50) else Color(0xFFF44336)
-    val lightThemeColor = if (isIncome) Color(0xFFE8F5E9) else Color(0xFFFFEBEE)
-    val screenBackgroundColor = Color(0xFFF8FAFC) // স্ক্রিন এবং লেবেলের ব্যাকগ্রাউন্ড ম্যাচ করার জন্য
+    val lightThemeColor = if (isIncome) themed(Color(0xFFE8F5E9), DarkTint.green) else themed(Color(0xFFFFEBEE), DarkTint.red)
+    val screenBackgroundColor = AppTheme.colors.background // স্ক্রিন এবং লেবেলের ব্যাকগ্রাউন্ড ম্যাচ করার জন্য
 
     val screenTitle = if (transactionId != null) {
         if (isIncome) stringResource(R.string.title_update_income) else stringResource(R.string.title_update_expense)
@@ -194,7 +197,7 @@ fun AddTransactionScreen(
                             modifier = Modifier
                                 .size(40.dp)
                                 .clip(CircleShape)
-                                .background(Color(0xFFFFEBEE))
+                                .background(themed(Color(0xFFFFEBEE), DarkTint.red))
                                 .clickable {
                                     existingTransaction?.let {
                                         viewModel.deleteTransaction(it)
@@ -204,7 +207,7 @@ fun AddTransactionScreen(
                                 },
                             contentAlignment = Alignment.Center
                         ) {
-                            Icon(Icons.Rounded.Delete, contentDescription = stringResource(R.string.desc_delete), tint = Color.Red)
+                            Icon(Icons.Rounded.Delete, contentDescription = stringResource(R.string.desc_delete), tint = AppTheme.colors.danger)
                         }
                     } else {
                         Spacer(modifier = Modifier.size(40.dp))
@@ -242,7 +245,7 @@ fun AddTransactionScreen(
                     // --- নগদ নাকি ধারে খরচ? ---
                     if (!isIncome && transactionId == null) {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(stringResource(R.string.label_expense_type), fontWeight = FontWeight.Bold, color = Color.Gray, fontSize = 14.sp)
+                            Text(stringResource(R.string.label_expense_type), fontWeight = FontWeight.Bold, color = AppTheme.colors.textMuted, fontSize = 14.sp)
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -294,12 +297,12 @@ fun AddTransactionScreen(
                                         onValueChange = { },
                                         readOnly = true,
                                         label = { Text(stringResource(R.string.label_repay_deadline)) },
-                                        leadingIcon = { Icon(Icons.Rounded.EventAvailable, contentDescription = null, tint = if (dueDateMillis != null) themeColor else Color.Gray) },
+                                        leadingIcon = { Icon(Icons.Rounded.EventAvailable, contentDescription = null, tint = if (dueDateMillis != null) themeColor else AppTheme.colors.textMuted) },
                                         modifier = Modifier.fillMaxWidth(),
                                         shape = RoundedCornerShape(16.dp),
                                         colors = OutlinedTextFieldDefaults.colors(
                                             focusedBorderColor = themeColor,
-                                            unfocusedBorderColor = Color.LightGray.copy(alpha = 0.8f),
+                                            unfocusedBorderColor = AppTheme.colors.outline.copy(alpha = 0.8f),
                                             focusedContainerColor = Color.Transparent,
                                             unfocusedContainerColor = Color.Transparent
                                         )
@@ -314,7 +317,7 @@ fun AddTransactionScreen(
                                             onClick = { dueDateMillis = null },
                                             modifier = Modifier.align(Alignment.CenterEnd).padding(end = 8.dp, top = 8.dp)
                                         ) {
-                                            Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.desc_clear), tint = Color.Gray)
+                                            Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.desc_clear), tint = AppTheme.colors.textMuted)
                                         }
                                     }
                                 }
@@ -374,7 +377,7 @@ fun AddTransactionScreen(
                             shape = RoundedCornerShape(16.dp),
                             colors = OutlinedTextFieldDefaults.colors(
                                 focusedBorderColor = themeColor,
-                                unfocusedBorderColor = Color.LightGray.copy(alpha = 0.8f),
+                                unfocusedBorderColor = AppTheme.colors.outline.copy(alpha = 0.8f),
                                 focusedContainerColor = Color.Transparent,
                                 unfocusedContainerColor = Color.Transparent
                             )
@@ -414,7 +417,7 @@ fun AddTransactionScreen(
                             shape = RoundedCornerShape(16.dp),
                             colors = OutlinedTextFieldDefaults.colors(
                                 focusedBorderColor = themeColor,
-                                unfocusedBorderColor = Color.LightGray.copy(alpha = 0.8f),
+                                unfocusedBorderColor = AppTheme.colors.outline.copy(alpha = 0.8f),
                                 focusedContainerColor = Color.Transparent,
                                 unfocusedContainerColor = Color.Transparent
                             )
@@ -509,7 +512,7 @@ fun AddTransactionScreen(
                         .fillMaxWidth()
                         .height(60.dp),
                     shape = RoundedCornerShape(16.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = themeColor),
+                    colors = ButtonDefaults.buttonColors(contentColor = Color.White, containerColor = themeColor),
                     elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp, pressedElevation = 8.dp)
                 ) {
                     Text(
@@ -544,7 +547,7 @@ fun AddTransactionScreen(
             },
             dismissButton = {
                 TextButton(onClick = { showDatePicker = false }) {
-                    Text(stringResource(R.string.btn_cancel), color = Color.Red)
+                    Text(stringResource(R.string.btn_cancel), color = AppTheme.colors.danger)
                 }
             }
         ) {
@@ -577,7 +580,7 @@ fun AddTransactionScreen(
             },
             dismissButton = {
                 TextButton(onClick = { showTimePicker = false }) {
-                    Text(stringResource(R.string.btn_cancel), color = Color.Red)
+                    Text(stringResource(R.string.btn_cancel), color = AppTheme.colors.danger)
                 }
             },
             title = { Text(stringResource(R.string.title_select_time), fontWeight = FontWeight.Bold) },
@@ -604,7 +607,7 @@ fun AddTransactionScreen(
                     showDueTimePicker = true // ডেডলাইনের সময় সিলেক্ট করার জন্য
                 }) { Text(stringResource(R.string.btn_next_time), fontWeight = FontWeight.Bold) }
             },
-            dismissButton = { TextButton(onClick = { showDueDatePicker = false }) { Text(stringResource(R.string.btn_cancel), color = Color.Red) } }
+            dismissButton = { TextButton(onClick = { showDueDatePicker = false }) { Text(stringResource(R.string.btn_cancel), color = AppTheme.colors.danger) } }
         ) { DatePicker(state = datePickerState, title = { Text(" " + stringResource(R.string.title_select_deadline), modifier = Modifier.padding(16.dp)) }) }
     }
 
@@ -631,7 +634,7 @@ fun AddTransactionScreen(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showDueTimePicker = false }) { Text(stringResource(R.string.btn_cancel), color = Color.Red) }
+                TextButton(onClick = { showDueTimePicker = false }) { Text(stringResource(R.string.btn_cancel), color = AppTheme.colors.danger) }
             },
             title = { Text(stringResource(R.string.title_deadline_time), fontWeight = FontWeight.Bold) },
             text = {
@@ -661,7 +664,7 @@ fun AlwaysFloatingOutlinedTextField(
     textStyle: TextStyle = LocalTextStyle.current,
     shape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(16.dp),
     themeColor: Color,
-    labelBackgroundColor: Color = Color.White // ব্যাকগ্রাউন্ড কালার প্যারামিটার যোগ করা হয়েছে
+    labelBackgroundColor: Color = AppTheme.colors.card // ব্যাকগ্রাউন্ড কালার প্যারামিটার যোগ করা হয়েছে
 ) {
     Box(modifier = modifier.fillMaxWidth().padding(top = 8.dp)) {
         OutlinedTextField(
@@ -674,7 +677,7 @@ fun AlwaysFloatingOutlinedTextField(
             shape = shape,
             colors = OutlinedTextFieldDefaults.colors(
                 focusedBorderColor = themeColor,
-                unfocusedBorderColor = Color.LightGray.copy(alpha = 0.8f),
+                unfocusedBorderColor = AppTheme.colors.outline.copy(alpha = 0.8f),
                 focusedContainerColor = Color.Transparent,
                 unfocusedContainerColor = Color.Transparent
             ),

@@ -40,6 +40,9 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.almamun252.nikhuthisab.R
+import com.almamun252.nikhuthisab.ui.theme.AppTheme
+import com.almamun252.nikhuthisab.ui.theme.DarkTint
+import com.almamun252.nikhuthisab.ui.theme.themed
 import com.almamun252.nikhuthisab.data.LanguagePreferences // 🔥 এটি যুক্ত করা হয়েছে
 import com.almamun252.nikhuthisab.model.Transaction
 import com.almamun252.nikhuthisab.utils.PdfGenerator
@@ -195,12 +198,12 @@ fun TransactionsScreen(
                     OutlinedTextField(
                         value = searchQuery,
                         onValueChange = { searchQuery = it },
-                        placeholder = { Text(stringResource(R.string.hint_search), color = Color.Gray, fontSize = 14.sp) },
+                        placeholder = { Text(stringResource(R.string.hint_search), color = AppTheme.colors.textMuted, fontSize = 14.sp) },
                         leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = "Search", tint = MaterialTheme.colorScheme.primary) },
                         trailingIcon = {
                             if (searchQuery.isNotEmpty()) {
                                 IconButton(onClick = { searchQuery = "" }) {
-                                    Icon(Icons.Filled.Close, contentDescription = "Clear", tint = Color.Gray)
+                                    Icon(Icons.Filled.Close, contentDescription = "Clear", tint = AppTheme.colors.textMuted)
                                 }
                             }
                         },
@@ -210,7 +213,7 @@ fun TransactionsScreen(
                         shape = RoundedCornerShape(16.dp),
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = MaterialTheme.colorScheme.primary,
-                            unfocusedBorderColor = Color.LightGray.copy(alpha = 0.5f),
+                            unfocusedBorderColor = AppTheme.colors.outline.copy(alpha = 0.5f),
                             focusedContainerColor = MaterialTheme.colorScheme.surface,
                             unfocusedContainerColor = MaterialTheme.colorScheme.surface
                         ),
@@ -246,7 +249,7 @@ fun TransactionsScreen(
                                             Text(
                                                 label,
                                                 fontWeight = if (selectedType == key) FontWeight.Bold else FontWeight.Medium,
-                                                color = if (selectedType == key) MaterialTheme.colorScheme.primary else Color(0xFF1E293B)
+                                                color = if (selectedType == key) MaterialTheme.colorScheme.primary else AppTheme.colors.textPrimary
                                             )
                                         },
                                         onClick = {
@@ -280,7 +283,7 @@ fun TransactionsScreen(
                                             Text(
                                                 label,
                                                 fontWeight = if (selectedMonth == key) FontWeight.Bold else FontWeight.Medium,
-                                                color = if (selectedMonth == key) MaterialTheme.colorScheme.primary else Color(0xFF1E293B)
+                                                color = if (selectedMonth == key) MaterialTheme.colorScheme.primary else AppTheme.colors.textPrimary
                                             )
                                         },
                                         onClick = {
@@ -343,7 +346,7 @@ fun TransactionsScreen(
                             }
                         },
                         confirmButton = { TextButton(onClick = { showCustomDateDialog = false; selectedMonth = "Custom" }) { Text(stringResource(R.string.btn_confirm), fontWeight = FontWeight.Bold) } },
-                        dismissButton = { TextButton(onClick = { showCustomDateDialog = false; customStartDate = null; customEndDate = null; selectedMonth = "This Month" }) { Text(stringResource(R.string.btn_reset), color = Color.Red) } }
+                        dismissButton = { TextButton(onClick = { showCustomDateDialog = false; customStartDate = null; customEndDate = null; selectedMonth = "This Month" }) { Text(stringResource(R.string.btn_reset), color = AppTheme.colors.danger) } }
                     )
                 }
 
@@ -370,7 +373,7 @@ fun TransactionsScreen(
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text("📭", fontSize = 48.sp)
                             Spacer(modifier = Modifier.height(8.dp))
-                            Text(stringResource(R.string.msg_no_transactions), color = Color.Gray, fontSize = 16.sp)
+                            Text(stringResource(R.string.msg_no_transactions), color = AppTheme.colors.textMuted, fontSize = 16.sp)
                         }
                     }
                 } else {
@@ -482,7 +485,7 @@ fun TransactionsScreen(
                         Spacer(modifier = Modifier.height(24.dp))
 
                         // 1. Transaction Type
-                        Text(stringResource(R.string.step_transaction_type), modifier = Modifier.fillMaxWidth(), fontWeight = FontWeight.Bold, color = Color.Gray)
+                        Text(stringResource(R.string.step_transaction_type), modifier = Modifier.fillMaxWidth(), fontWeight = FontWeight.Bold, color = AppTheme.colors.textMuted)
                         Spacer(modifier = Modifier.height(8.dp))
                         LazyRow(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             item { PdfOptionButton(text = stringResource(R.string.filter_all), isSelected = exportType == "All", color = MaterialTheme.colorScheme.primary) { exportType = "All" } }
@@ -495,7 +498,7 @@ fun TransactionsScreen(
                         Spacer(modifier = Modifier.height(20.dp))
 
                         // 2. Time Period
-                        Text(stringResource(R.string.step_time_period), modifier = Modifier.fillMaxWidth(), fontWeight = FontWeight.Bold, color = Color.Gray)
+                        Text(stringResource(R.string.step_time_period), modifier = Modifier.fillMaxWidth(), fontWeight = FontWeight.Bold, color = AppTheme.colors.textMuted)
                         Spacer(modifier = Modifier.height(8.dp))
                         LazyRow(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             item { PdfOptionButton(stringResource(R.string.filter_this_month), exportPeriod == "This Month", MaterialTheme.colorScheme.primary) { exportPeriod = "This Month" } }
@@ -538,7 +541,7 @@ fun TransactionsScreen(
                         Spacer(modifier = Modifier.height(20.dp))
 
                         // 3. Category Filter
-                        Text(stringResource(R.string.step_category_optional), modifier = Modifier.fillMaxWidth(), fontWeight = FontWeight.Bold, color = Color.Gray)
+                        Text(stringResource(R.string.step_category_optional), modifier = Modifier.fillMaxWidth(), fontWeight = FontWeight.Bold, color = AppTheme.colors.textMuted)
                         Spacer(modifier = Modifier.height(8.dp))
                         var catExpanded by remember { mutableStateOf(false) }
                         ExposedDropdownMenuBox(expanded = catExpanded, onExpandedChange = { catExpanded = !catExpanded }) {
@@ -763,9 +766,9 @@ fun PdfOptionButton(text: String, isSelected: Boolean, color: Color, modifier: M
         modifier = modifier.height(40.dp),
         colors = ButtonDefaults.outlinedButtonColors(
             containerColor = if (isSelected) color.copy(alpha = 0.1f) else Color.Transparent,
-            contentColor = if (isSelected) color else Color.Gray
+            contentColor = if (isSelected) color else AppTheme.colors.textMuted
         ),
-        border = androidx.compose.foundation.BorderStroke(if (isSelected) 2.dp else 1.dp, if (isSelected) color else Color.LightGray),
+        border = androidx.compose.foundation.BorderStroke(if (isSelected) 2.dp else 1.dp, if (isSelected) color else AppTheme.colors.outline),
         shape = RoundedCornerShape(20.dp)
     ) {
         Text(text, fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium, fontSize = 13.sp)
@@ -798,7 +801,7 @@ private fun AllTransactionItemCard(
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp)) // Reduced from 16dp
             .clickable { onClick() },
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = AppTheme.colors.card),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp), // Softer shadow
         shape = RoundedCornerShape(12.dp) // Reduced from 16dp
     ) {
@@ -845,7 +848,7 @@ private fun AllTransactionItemCard(
                             text = if (titleText.isNotBlank() && titleText != "-") titleText else categoryText,
                             fontSize = 14.sp, // Reduced from 16.sp
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFF1E293B),
+                            color = AppTheme.colors.textPrimary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -856,14 +859,14 @@ private fun AllTransactionItemCard(
                                 modifier = Modifier
                                     .size(4.dp)
                                     .clip(CircleShape)
-                                    .background(Color(0xFFCBD5E1))
+                                    .background(AppTheme.colors.dot)
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
                                 text = categoryText,
                                 fontSize = 12.sp, // Reduced from 13.sp
                                 fontWeight = FontWeight.Medium,
-                                color = Color(0xFF64748B),
+                                color = AppTheme.colors.textSecondary,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
@@ -936,11 +939,11 @@ private fun AllTransactionDetailsSheet(
 ) {
     // দেনা-পাওনার কালার লজিক
     val (themeColor, lightThemeColor, amountPrefix) = when (transaction.type) {
-        "Income" -> Triple(Color(0xFF4CAF50), Color(0xFFE8F5E9), "+")
-        "Expense" -> Triple(Color(0xFFF44336), Color(0xFFFFEBEE), "-")
-        "Borrowing" -> Triple(Color(0xFFF59E0B), Color(0xFFFEF3C7), "+") // হলুদ
-        "Lending" -> Triple(Color(0xFF3B82F6), Color(0xFFEFF6FF), "-") // নীল
-        else -> Triple(Color.Gray, Color(0xFFF1F5F9), "")
+        "Income" -> Triple(Color(0xFF4CAF50), themed(Color(0xFFE8F5E9), DarkTint.green), "+")
+        "Expense" -> Triple(Color(0xFFF44336), themed(Color(0xFFFFEBEE), DarkTint.red), "-")
+        "Borrowing" -> Triple(Color(0xFFF59E0B), themed(Color(0xFFFEF3C7), DarkTint.amber), "+") // হলুদ
+        "Lending" -> Triple(Color(0xFF3B82F6), themed(Color(0xFFEFF6FF), DarkTint.blue), "-") // নীল
+        else -> Triple(Color.Gray, AppTheme.colors.surfaceMuted, "")
     }
 
     val dateString = SimpleDateFormat("dd MMMM, yyyy", Locale.getDefault()).format(Date(transaction.date))
@@ -988,7 +991,7 @@ private fun AllTransactionDetailsSheet(
         )
 
         Spacer(modifier = Modifier.height(24.dp))
-        HorizontalDivider(color = Color.LightGray.copy(alpha = 0.5f))
+        HorizontalDivider(color = AppTheme.colors.outline.copy(alpha = 0.5f))
         Spacer(modifier = Modifier.height(24.dp))
 
         // Details list
@@ -1027,7 +1030,7 @@ private fun AllTransactionDetailsSheet(
                 onClick = onDelete,
                 modifier = Modifier.weight(1f).height(50.dp),
                 shape = RoundedCornerShape(12.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+                colors = ButtonDefaults.buttonColors(contentColor = Color.White, containerColor = MaterialTheme.colorScheme.error)
             ) {
                 Icon(Icons.Filled.Delete, contentDescription = "Delete", tint = Color.White)
                 Spacer(modifier = Modifier.width(8.dp))
@@ -1054,7 +1057,7 @@ private fun AllTxDetailRow(icon: androidx.compose.ui.graphics.vector.ImageVector
         }
         Spacer(modifier = Modifier.width(16.dp))
         Column {
-            Text(text = label, fontSize = 12.sp, color = Color.Gray, fontWeight = FontWeight.Medium)
+            Text(text = label, fontSize = 12.sp, color = AppTheme.colors.textMuted, fontWeight = FontWeight.Medium)
             Text(text = value, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
         }
     }

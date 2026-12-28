@@ -32,6 +32,9 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.almamun252.nikhuthisab.R
+import com.almamun252.nikhuthisab.ui.theme.AppTheme
+import com.almamun252.nikhuthisab.ui.theme.DarkTint
+import com.almamun252.nikhuthisab.ui.theme.themed
 import com.almamun252.nikhuthisab.data.LanguagePreferences // 🔥 এটি যুক্ত করা হয়েছে
 import com.almamun252.nikhuthisab.model.Transaction
 import com.almamun252.nikhuthisab.viewmodel.TransactionViewModel
@@ -81,8 +84,8 @@ fun AddDebtCreditScreen(
 
     val isLending = type == "Lending"
     val themeColor = if (isLending) Color(0xFF10B981) else Color(0xFFF43F5E) // Emerald / Rose
-    val lightThemeColor = if (isLending) Color(0xFFE8F5E9) else Color(0xFFFFEBEE)
-    val screenBackgroundColor = Color(0xFFF8FAFC) // স্ক্রিনের ব্যাকগ্রাউন্ড কালার
+    val lightThemeColor = if (isLending) themed(Color(0xFFE8F5E9), DarkTint.green) else themed(Color(0xFFFFEBEE), DarkTint.red)
+    val screenBackgroundColor = AppTheme.colors.background // স্ক্রিনের ব্যাকগ্রাউন্ড কালার
 
     // Dynamic Strings using stringResource
     val screenTitle = if (transactionId != null) {
@@ -124,12 +127,12 @@ fun AddDebtCreditScreen(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Box(
-                        modifier = Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(Color.White).clickable { navController.popBackStack() },
+                        modifier = Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(AppTheme.colors.card).clickable { navController.popBackStack() },
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(Icons.Rounded.ArrowBackIosNew, contentDescription = stringResource(R.string.desc_back), tint = Color(0xFF334155))
+                        Icon(Icons.Rounded.ArrowBackIosNew, contentDescription = stringResource(R.string.desc_back), tint = AppTheme.colors.textStrong)
                     }
-                    Text(text = screenTitle, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp, color = Color(0xFF1E293B))
+                    Text(text = screenTitle, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp, color = AppTheme.colors.textPrimary)
                     Spacer(modifier = Modifier.size(44.dp))
                 }
 
@@ -180,7 +183,7 @@ fun AddDebtCreditScreen(
                             modifier = Modifier.fillMaxWidth(),
                             colors = OutlinedTextFieldDefaults.colors(
                                 focusedBorderColor = themeColor,
-                                unfocusedBorderColor = Color.LightGray.copy(alpha = 0.8f),
+                                unfocusedBorderColor = AppTheme.colors.outline.copy(alpha = 0.8f),
                                 focusedContainerColor = Color.Transparent,
                                 unfocusedContainerColor = Color.Transparent
                             ),
@@ -199,11 +202,11 @@ fun AddDebtCreditScreen(
                             onValueChange = { },
                             readOnly = true,
                             label = { Text(stringResource(R.string.label_when_repay)) },
-                            leadingIcon = { Icon(Icons.Rounded.EventAvailable, contentDescription = null, tint = if (dueDateMillis != null) themeColor else Color.Gray) },
+                            leadingIcon = { Icon(Icons.Rounded.EventAvailable, contentDescription = null, tint = if (dueDateMillis != null) themeColor else AppTheme.colors.textMuted) },
                             modifier = Modifier.fillMaxWidth(),
                             colors = OutlinedTextFieldDefaults.colors(
                                 focusedBorderColor = themeColor,
-                                unfocusedBorderColor = Color.LightGray.copy(alpha = 0.8f),
+                                unfocusedBorderColor = AppTheme.colors.outline.copy(alpha = 0.8f),
                                 focusedContainerColor = Color.Transparent,
                                 unfocusedContainerColor = Color.Transparent
                             ),
@@ -217,7 +220,7 @@ fun AddDebtCreditScreen(
                                 onClick = { dueDateMillis = null },
                                 modifier = Modifier.align(Alignment.CenterEnd).padding(end = 8.dp)
                             ) {
-                                Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.desc_clear), tint = Color.Gray)
+                                Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.desc_clear), tint = AppTheme.colors.textMuted)
                             }
                         }
                     }
@@ -276,7 +279,7 @@ fun AddDebtCreditScreen(
                     },
                     modifier = Modifier.fillMaxWidth().height(60.dp),
                     shape = RoundedCornerShape(18.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = themeColor),
+                    colors = ButtonDefaults.buttonColors(contentColor = Color.White, containerColor = themeColor),
                     elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp, pressedElevation = 8.dp)
                 ) {
                     Text(
@@ -304,7 +307,7 @@ fun AddDebtCreditScreen(
                     showTimePicker = true // তারিখের পর সময় সিলেক্ট হবে
                 }) { Text(stringResource(R.string.btn_next_time), fontWeight = FontWeight.Bold) }
             },
-            dismissButton = { TextButton(onClick = { showDatePicker = false }) { Text(stringResource(R.string.btn_cancel), color = Color.Red) } }
+            dismissButton = { TextButton(onClick = { showDatePicker = false }) { Text(stringResource(R.string.btn_cancel), color = AppTheme.colors.danger) } }
         ) { DatePicker(state = datePickerState) }
     }
 
@@ -331,7 +334,7 @@ fun AddDebtCreditScreen(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showTimePicker = false }) { Text(stringResource(R.string.btn_cancel), color = Color.Red) }
+                TextButton(onClick = { showTimePicker = false }) { Text(stringResource(R.string.btn_cancel), color = AppTheme.colors.danger) }
             },
             title = { Text(stringResource(R.string.title_select_time), fontWeight = FontWeight.Bold) },
             text = {
@@ -357,7 +360,7 @@ fun AddDebtCreditScreen(
                     showDueTimePicker = true // ডেডলাইনের সময় সিলেক্ট করার জন্য
                 }) { Text(stringResource(R.string.btn_next_time), fontWeight = FontWeight.Bold) }
             },
-            dismissButton = { TextButton(onClick = { showDueDatePicker = false }) { Text(stringResource(R.string.btn_cancel), color = Color.Red) } }
+            dismissButton = { TextButton(onClick = { showDueDatePicker = false }) { Text(stringResource(R.string.btn_cancel), color = AppTheme.colors.danger) } }
         ) { DatePicker(state = datePickerState, title = { Text(" " + stringResource(R.string.title_select_deadline), modifier = Modifier.padding(16.dp)) }) }
     }
 
@@ -384,7 +387,7 @@ fun AddDebtCreditScreen(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showDueTimePicker = false }) { Text(stringResource(R.string.btn_cancel), color = Color.Red) }
+                TextButton(onClick = { showDueTimePicker = false }) { Text(stringResource(R.string.btn_cancel), color = AppTheme.colors.danger) }
             },
             title = { Text(stringResource(R.string.title_deadline_time), fontWeight = FontWeight.Bold) },
             text = {
@@ -414,7 +417,7 @@ private fun DebtCreditFloatingTextField(
     textStyle: TextStyle = LocalTextStyle.current,
     shape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(16.dp),
     themeColor: Color,
-    labelBackgroundColor: Color = Color.White
+    labelBackgroundColor: Color = AppTheme.colors.card
 ) {
     Box(modifier = modifier.fillMaxWidth().padding(top = 8.dp)) {
         OutlinedTextField(
@@ -427,7 +430,7 @@ private fun DebtCreditFloatingTextField(
             shape = shape,
             colors = OutlinedTextFieldDefaults.colors(
                 focusedBorderColor = themeColor,
-                unfocusedBorderColor = Color.LightGray.copy(alpha = 0.8f),
+                unfocusedBorderColor = AppTheme.colors.outline.copy(alpha = 0.8f),
                 focusedContainerColor = Color.Transparent,
                 unfocusedContainerColor = Color.Transparent
             ),

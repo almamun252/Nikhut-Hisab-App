@@ -2,6 +2,7 @@ package com.almamun252.nikhuthisab
 
 import android.Manifest
 import android.content.Context
+import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -24,6 +25,10 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.almamun252.nikhuthisab.data.LanguagePreferences
+import com.almamun252.nikhuthisab.data.ThemeMode
+import com.almamun252.nikhuthisab.data.ThemePreferences
+import androidx.activity.SystemBarStyle
+import androidx.compose.foundation.isSystemInDarkTheme
 import com.almamun252.nikhuthisab.ui.theme.NikhutHisabTheme
 import com.almamun252.nikhuthisab.view.LanguageSelectionScreen
 import com.almamun252.nikhuthisab.view.LoginScreen
@@ -66,7 +71,24 @@ class MainActivity : AppCompatActivity() {
         val languagePreferences = LanguagePreferences(this)
 
         setContent {
-            NikhutHisabTheme {
+            val themeMode by ThemePreferences.get(this).mode.collectAsState()
+            val darkTheme = when (themeMode) {
+                ThemeMode.SYSTEM -> isSystemInDarkTheme()
+                ThemeMode.LIGHT -> false
+                ThemeMode.DARK -> true
+            }
+
+            // স্ট্যাটাস বার ও নেভিগেশন বারের আইকন যেন ফোনের নয়, অ্যাপের থিমের সাথে মেলে
+            LaunchedEffect(darkTheme) {
+                enableEdgeToEdge(
+                    statusBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { darkTheme },
+                    navigationBarStyle = SystemBarStyle.auto(
+                        Color.argb(0xE6, 0xFF, 0xFF, 0xFF), Color.argb(0x80, 0x1B, 0x1B, 0x1B)
+                    ) { darkTheme }
+                )
+            }
+
+            NikhutHisabTheme(darkTheme = darkTheme) {
 
                 // DataStore থেকে চেক করা হচ্ছে ইউজার আগে ভাষা নির্বাচন করেছে কি না
                 val isLangSelected by languagePreferences.isLanguageSelected.collectAsState(initial = null)

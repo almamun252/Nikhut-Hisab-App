@@ -43,7 +43,11 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import androidx.compose.ui.platform.LocalContext
 import com.almamun252.nikhuthisab.R
+import com.almamun252.nikhuthisab.data.ThemeMode
+import com.almamun252.nikhuthisab.data.ThemePreferences
+import com.almamun252.nikhuthisab.ui.theme.AppTheme
 import com.almamun252.nikhuthisab.viewmodel.TransactionViewModel
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -80,14 +84,15 @@ fun MainScreen(
     val isMainScreen = currentRoute in items.map { it.route } || currentRoute == null
 
     // --- নতুন টপ বারের স্টেট ---
-    var isDarkMode by remember { mutableStateOf(false) }
+    val isDarkMode = AppTheme.colors.isDark
+    val themePreferences = ThemePreferences.get(LocalContext.current)
     var showNotificationSheet by remember { mutableStateOf(false) }
 
     // ভিউমডেল থেকে আসল নোটিফিকেশনের ডেটা পড়া হচ্ছে
     val upcomingReminders by viewModel.upcomingReminders.collectAsState()
 
     Scaffold(
-        containerColor = Color(0xFFF1F5F9),
+        containerColor = AppTheme.colors.canvas,
         topBar = {
             AnimatedVisibility(
                 visible = isMainScreen,
@@ -96,7 +101,7 @@ fun MainScreen(
             ) {
                 // সাধারণ ও ফিক্সড টপ বার ডিজাইন
                 Surface(
-                    color = Color.White,
+                    color = AppTheme.colors.card,
                     modifier = Modifier
                         .fillMaxWidth()
                         .shadow(elevation = 4.dp)
@@ -130,7 +135,7 @@ fun MainScreen(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             // থিম পরিবর্তন (Dark/Light Mode) আইকন
                             IconButton(
-                                onClick = { isDarkMode = !isDarkMode },
+                                onClick = { themePreferences.setMode(if (isDarkMode) ThemeMode.LIGHT else ThemeMode.DARK) },
                                 modifier = Modifier.size(36.dp)
                             ) {
                                 Icon(
@@ -182,7 +187,7 @@ fun MainScreen(
                 exit = slideOutVertically(targetOffsetY = { it }) + fadeOut(tween(300))
             ) {
                 Surface(
-                    color = Color.White,
+                    color = AppTheme.colors.card,
                     modifier = Modifier
                         .fillMaxWidth()
                         .shadow(elevation = 12.dp)
@@ -328,9 +333,9 @@ fun MainScreen(
                             // নোটিফিকেশন না থাকলে খালি মেসেজ দেখাবে
                             Box(modifier = Modifier.fillMaxWidth().padding(vertical = 32.dp), contentAlignment = Alignment.Center) {
                                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                    Icon(Icons.Rounded.Notifications, contentDescription = null, tint = Color.LightGray, modifier = Modifier.size(48.dp))
+                                    Icon(Icons.Rounded.Notifications, contentDescription = null, tint = AppTheme.colors.placeholder, modifier = Modifier.size(48.dp))
                                     Spacer(modifier = Modifier.height(8.dp))
-                                    Text(stringResource(R.string.no_new_notifications), color = Color.Gray, fontSize = 16.sp)
+                                    Text(stringResource(R.string.no_new_notifications), color = AppTheme.colors.textMuted, fontSize = 16.sp)
                                 }
                             }
                         } else {
@@ -354,11 +359,11 @@ fun MainScreen(
                                             }
                                             Text(msg, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                                             Spacer(modifier = Modifier.height(4.dp))
-                                            Text(stringResource(R.string.deadline_label, dateStr), fontSize = 12.sp, color = Color.Gray)
+                                            Text(stringResource(R.string.deadline_label, dateStr), fontSize = 12.sp, color = AppTheme.colors.textMuted)
                                         }
                                     }
                                     Spacer(modifier = Modifier.height(4.dp))
-                                    Divider(color = Color.LightGray.copy(alpha = 0.5f))
+                                    Divider(color = AppTheme.colors.outline.copy(alpha = 0.5f))
                                 }
                             }
                         }
@@ -376,7 +381,7 @@ fun RowScope.BkashStyleNavItem(
     isSelected: Boolean,
     onClick: () -> Unit
 ) {
-    val contentColor = if (isSelected) MaterialTheme.colorScheme.primary else Color.Gray
+    val contentColor = if (isSelected) MaterialTheme.colorScheme.primary else AppTheme.colors.textMuted
     val titleStr = stringResource(item.titleResId)
 
     Box(

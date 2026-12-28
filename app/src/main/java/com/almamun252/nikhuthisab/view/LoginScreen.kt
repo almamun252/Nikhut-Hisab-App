@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.almamun252.nikhuthisab.R
+import com.almamun252.nikhuthisab.ui.theme.AppTheme
 import com.almamun252.nikhuthisab.viewmodel.AuthViewModel
 import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.android.gms.auth.api.signin.GoogleSignInOptions
@@ -104,7 +105,7 @@ fun LoginScreen(
             Text(
                 text = stringResource(R.string.app_tagline),
                 textAlign = TextAlign.Center,
-                color = Color.Gray
+                color = AppTheme.colors.textMuted
             )
 
             Spacer(modifier = Modifier.height(48.dp))
@@ -147,7 +148,7 @@ fun LoginScreen(
             ) {
                 Text(
                     text = stringResource(R.string.continue_without_login),
-                    color = Color.Gray,
+                    color = AppTheme.colors.textMuted,
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 16.sp
                 )
@@ -169,7 +170,7 @@ fun LoginScreen(
             ) {
                 Text(
                     text = stringResource(R.string.never_show_again),
-                    color = Color.Red.copy(alpha = 0.7f), // একটু লালচে রঙ দেওয়া হলো বোঝানোর জন্য
+                    color = AppTheme.colors.danger.copy(alpha = 0.7f), // একটু লালচে রঙ দেওয়া হলো বোঝানোর জন্য
                     fontWeight = FontWeight.Normal,
                     fontSize = 14.sp,
                     textDecoration = TextDecoration.Underline // নিচে আন্ডারলাইন দেওয়া হলো

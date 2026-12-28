@@ -35,6 +35,9 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.almamun252.nikhuthisab.R
+import com.almamun252.nikhuthisab.ui.theme.AppTheme
+import com.almamun252.nikhuthisab.ui.theme.DarkTint
+import com.almamun252.nikhuthisab.ui.theme.themed
 import com.almamun252.nikhuthisab.data.LanguagePreferences // 🔥 এটি যুক্ত করা হয়েছে
 import com.almamun252.nikhuthisab.model.Budget
 import com.almamun252.nikhuthisab.viewmodel.BudgetViewModel
@@ -100,7 +103,7 @@ fun BudgetScreen(
     )
 
     Scaffold(
-        containerColor = Color(0xFFF8FAFC),
+        containerColor = AppTheme.colors.background,
         floatingActionButton = {
             AnimatedVisibility(
                 visible = isVisible,
@@ -114,7 +117,7 @@ fun BudgetScreen(
                         showAddBudgetDialog = true
                     },
                     modifier = Modifier.padding(bottom = 90.dp),
-                    containerColor = Color(0xFF4F46E5), // Indigo Theme
+                    containerColor = themed(Color(0xFF4F46E5), Color(0xFF6D71F5)), // Indigo Theme
                     contentColor = Color.White,
                     shape = RoundedCornerShape(20.dp),
                     elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 6.dp)
@@ -135,7 +138,7 @@ fun BudgetScreen(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(Color.White)
+                    .background(AppTheme.colors.card)
                     .padding(top = 16.dp, bottom = 16.dp)
             ) {
                 Row(
@@ -146,16 +149,16 @@ fun BudgetScreen(
                         modifier = Modifier
                             .size(44.dp)
                             .clip(RoundedCornerShape(14.dp))
-                            .background(Color(0xFFF1F5F9))
+                            .background(AppTheme.colors.surfaceMuted)
                             .clickable { navController.popBackStack() },
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(Icons.Rounded.ArrowBackIosNew, contentDescription = stringResource(R.string.desc_back), tint = Color(0xFF334155))
+                        Icon(Icons.Rounded.ArrowBackIosNew, contentDescription = stringResource(R.string.desc_back), tint = AppTheme.colors.textStrong)
                     }
                     Spacer(modifier = Modifier.width(16.dp))
                     Column {
-                        Text(stringResource(R.string.title_monthly_budget), fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFF1E293B))
-                        Text(displayMonthStr, fontSize = 14.sp, color = Color.Gray, fontWeight = FontWeight.Medium)
+                        Text(stringResource(R.string.title_monthly_budget), fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, color = AppTheme.colors.textPrimary)
+                        Text(displayMonthStr, fontSize = 14.sp, color = AppTheme.colors.textMuted, fontWeight = FontWeight.Medium)
                     }
                 }
             }
@@ -165,15 +168,15 @@ fun BudgetScreen(
                 Box(modifier = Modifier.fillMaxSize().padding(bottom = 80.dp), contentAlignment = Alignment.Center) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Box(
-                            modifier = Modifier.size(100.dp).clip(CircleShape).background(Color(0xFF4F46E5).copy(alpha = 0.1f)),
+                            modifier = Modifier.size(100.dp).clip(CircleShape).background(themed(Color(0xFF4F46E5), Color(0xFF6D71F5)).copy(alpha = 0.1f)),
                             contentAlignment = Alignment.Center
                         ) {
-                            Icon(Icons.Rounded.Category, contentDescription = null, tint = Color(0xFF4F46E5).copy(alpha = 0.6f), modifier = Modifier.size(50.dp))
+                            Icon(Icons.Rounded.Category, contentDescription = null, tint = themed(Color(0xFF4F46E5), Color(0xFF6D71F5)).copy(alpha = 0.6f), modifier = Modifier.size(50.dp))
                         }
                         Spacer(modifier = Modifier.height(20.dp))
-                        Text(stringResource(R.string.msg_no_budget_this_month), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color(0xFF64748B))
+                        Text(stringResource(R.string.msg_no_budget_this_month), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = AppTheme.colors.textSecondary)
                         Spacer(modifier = Modifier.height(8.dp))
-                        Text(stringResource(R.string.desc_set_budget_to_control), fontSize = 14.sp, color = Color.Gray)
+                        Text(stringResource(R.string.desc_set_budget_to_control), fontSize = 14.sp, color = AppTheme.colors.textMuted)
                     }
                 }
             } else {
@@ -213,12 +216,12 @@ fun BudgetScreen(
     if (showAddBudgetDialog) {
         AlertDialog(
             onDismissRequest = { showAddBudgetDialog = false },
-            containerColor = Color.White,
+            containerColor = AppTheme.colors.card,
             title = {
                 Text(
                     text = if (selectedBudgetToEdit == null) stringResource(R.string.title_set_new_budget) else stringResource(R.string.title_update_budget),
                     fontWeight = FontWeight.Bold,
-                    color = Color(0xFF1E293B)
+                    color = AppTheme.colors.textPrimary
                 )
             },
             text = {
@@ -236,12 +239,12 @@ fun BudgetScreen(
                             modifier = Modifier.fillMaxWidth().menuAnchor(),
                             shape = RoundedCornerShape(12.dp),
                             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = categoryExpanded) },
-                            colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Color(0xFF4F46E5))
+                            colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = themed(Color(0xFF4F46E5), Color(0xFF6D71F5)))
                         )
                         ExposedDropdownMenu(
                             expanded = categoryExpanded,
                             onDismissRequest = { categoryExpanded = false },
-                            modifier = Modifier.background(Color.White)
+                            modifier = Modifier.background(AppTheme.colors.card)
                         ) {
                             availableCategories.forEach { cat ->
                                 DropdownMenuItem(
@@ -264,8 +267,8 @@ fun BudgetScreen(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp),
                         // 🔥 এখানে ডাইনামিক কারেন্সি বসানো হয়েছে
-                        leadingIcon = { Text(selectedCurrency, fontWeight = FontWeight.Bold, color = Color(0xFF4F46E5), modifier = Modifier.padding(start = 12.dp)) },
-                        colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Color(0xFF4F46E5))
+                        leadingIcon = { Text(selectedCurrency, fontWeight = FontWeight.Bold, color = themed(Color(0xFF4F46E5), Color(0xFF6D71F5)), modifier = Modifier.padding(start = 12.dp)) },
+                        colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = themed(Color(0xFF4F46E5), Color(0xFF6D71F5)))
                     )
                 }
             },
@@ -294,7 +297,7 @@ fun BudgetScreen(
                             Toast.makeText(context, context.getString(R.string.msg_enter_valid_info), Toast.LENGTH_SHORT).show()
                         }
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF4F46E5)),
+                    colors = ButtonDefaults.buttonColors(contentColor = Color.White, containerColor = themed(Color(0xFF4F46E5), Color(0xFF6D71F5))),
                     shape = RoundedCornerShape(12.dp)
                 ) {
                     Text(stringResource(R.string.btn_save), fontWeight = FontWeight.Bold)
@@ -302,7 +305,7 @@ fun BudgetScreen(
             },
             dismissButton = {
                 TextButton(onClick = { showAddBudgetDialog = false }) {
-                    Text(stringResource(R.string.btn_cancel), color = Color.Gray)
+                    Text(stringResource(R.string.btn_cancel), color = AppTheme.colors.textMuted)
                 }
             }
         )
@@ -329,9 +332,9 @@ fun BudgetProgressCard(
 
     // কালার ডিসিশন
     val (progressColor, lightColor, statusText) = when {
-        progressRatio >= 0.8f -> Triple(Color(0xFFF43F5E), Color(0xFFFFF1F2), statusWarning) // লাল (৮০% এর ওপর)
-        progressRatio >= 0.5f -> Triple(Color(0xFFF59E0B), Color(0xFFFFFBEB), statusCareful) // হলুদ (৫০% থেকে ৮০%)
-        else -> Triple(Color(0xFF10B981), Color(0xFFECFDF5), statusSafe) // সবুজ (০% থেকে ৫০%)
+        progressRatio >= 0.8f -> Triple(Color(0xFFF43F5E), themed(Color(0xFFFFF1F2), DarkTint.red), statusWarning) // লাল (৮০% এর ওপর)
+        progressRatio >= 0.5f -> Triple(Color(0xFFF59E0B), themed(Color(0xFFFFFBEB), DarkTint.amber), statusCareful) // হলুদ (৫০% থেকে ৮০%)
+        else -> Triple(Color(0xFF10B981), themed(Color(0xFFECFDF5), DarkTint.green), statusSafe) // সবুজ (০% থেকে ৫০%)
     }
 
     val animProgress by animateFloatAsState(targetValue = safeRatio, animationSpec = tween(1200), label = "progress")
@@ -341,7 +344,7 @@ fun BudgetProgressCard(
             .fillMaxWidth()
             .shadow(4.dp, RoundedCornerShape(20.dp), spotColor = progressColor.copy(alpha = 0.3f))
             .clip(RoundedCornerShape(20.dp)),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = AppTheme.colors.card),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
@@ -361,7 +364,7 @@ fun BudgetProgressCard(
                     }
                     Spacer(modifier = Modifier.width(12.dp))
                     Column {
-                        Text(budget.category, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFF1E293B))
+                        Text(budget.category, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = AppTheme.colors.textPrimary)
                         Text(statusText, fontSize = 12.sp, fontWeight = FontWeight.Medium, color = progressColor)
                     }
                 }
@@ -370,19 +373,19 @@ fun BudgetProgressCard(
                 var expanded by remember { mutableStateOf(false) }
                 Box {
                     IconButton(onClick = { expanded = true }) {
-                        Icon(Icons.Rounded.Warning, contentDescription = stringResource(R.string.desc_options), tint = Color.Gray)
+                        Icon(Icons.Rounded.Warning, contentDescription = stringResource(R.string.desc_options), tint = AppTheme.colors.textMuted)
                     }
                     DropdownMenu(
                         expanded = expanded,
                         onDismissRequest = { expanded = false },
-                        modifier = Modifier.background(Color.White).clip(RoundedCornerShape(12.dp))
+                        modifier = Modifier.background(AppTheme.colors.card).clip(RoundedCornerShape(12.dp))
                     ) {
                         DropdownMenuItem(
-                            text = { Row{ Icon(Icons.Filled.Edit, null, tint=Color.Gray, modifier=Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.btn_edit)) } },
+                            text = { Row{ Icon(Icons.Filled.Edit, null, tint=AppTheme.colors.textMuted, modifier=Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.btn_edit)) } },
                             onClick = { expanded = false; onEditClick() }
                         )
                         DropdownMenuItem(
-                            text = { Row{ Icon(Icons.Filled.Delete, null, tint=Color.Red, modifier=Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.btn_delete), color=Color.Red) } },
+                            text = { Row{ Icon(Icons.Filled.Delete, null, tint=AppTheme.colors.danger, modifier=Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.btn_delete), color=AppTheme.colors.danger) } },
                             onClick = { expanded = false; onDeleteClick() }
                         )
                     }
@@ -393,8 +396,8 @@ fun BudgetProgressCard(
 
             // Amount Details
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(stringResource(R.string.label_spent, spentAmount.toInt()), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color(0xFF475569))
-                Text(stringResource(R.string.label_budget_colon, budget.limitAmount.toInt()), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFF1E293B))
+                Text(stringResource(R.string.label_spent, spentAmount.toInt()), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = AppTheme.colors.textStrong)
+                Text(stringResource(R.string.label_budget_colon, budget.limitAmount.toInt()), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = AppTheme.colors.textPrimary)
             }
 
             Spacer(modifier = Modifier.height(10.dp))
@@ -404,7 +407,7 @@ fun BudgetProgressCard(
                 progress = { animProgress },
                 modifier = Modifier.fillMaxWidth().height(10.dp).clip(RoundedCornerShape(50)),
                 color = progressColor,
-                trackColor = Color(0xFFF1F5F9),
+                trackColor = AppTheme.colors.surfaceMuted,
             )
 
             Spacer(modifier = Modifier.height(10.dp))
@@ -412,7 +415,7 @@ fun BudgetProgressCard(
             // Remaining Amount or Over Budget alert
             val remaining = budget.limitAmount - spentAmount
             if (remaining < 0) {
-                Box(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(Color(0xFFFFF1F2)).padding(8.dp), contentAlignment = Alignment.Center) {
+                Box(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(themed(Color(0xFFFFF1F2), DarkTint.red)).padding(8.dp), contentAlignment = Alignment.Center) {
                     Text(stringResource(R.string.msg_over_budget, Math.abs(remaining).toInt()), color = Color(0xFFF43F5E), fontWeight = FontWeight.Bold, fontSize = 12.sp)
                 }
             } else {

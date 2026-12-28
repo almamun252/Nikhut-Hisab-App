@@ -36,6 +36,9 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.almamun252.nikhuthisab.R
+import com.almamun252.nikhuthisab.ui.theme.AppTheme
+import com.almamun252.nikhuthisab.ui.theme.DarkTint
+import com.almamun252.nikhuthisab.ui.theme.themed
 import com.almamun252.nikhuthisab.data.LanguagePreferences // 🔥 এটি যুক্ত করা হয়েছে
 import com.almamun252.nikhuthisab.model.Transaction
 import com.almamun252.nikhuthisab.viewmodel.TransactionViewModel
@@ -127,9 +130,9 @@ fun IncomeExpenseScreen(
 
     // Modern Premium Colors
     val themeColor = if (selectedTabIndex == 0) Color(0xFF10B981) else Color(0xFFF43F5E) // Emerald vs Rose
-    val lightThemeColor = if (selectedTabIndex == 0) Color(0xFFD1FAE5) else Color(0xFFFEE2E2)
-    val darkThemeColor = if (selectedTabIndex == 0) Color(0xFF047857) else Color(0xFFBE123C)
-    val bgColor = Color(0xFFF8FAFC)
+    val lightThemeColor = if (selectedTabIndex == 0) themed(Color(0xFFD1FAE5), DarkTint.green) else themed(Color(0xFFFEE2E2), DarkTint.red)
+    val darkThemeColor = if (selectedTabIndex == 0) themed(Color(0xFF047857), Color(0xFF6EE7B7)) else themed(Color(0xFFBE123C), Color(0xFFFDA4AF))
+    val bgColor = AppTheme.colors.background
 
     // Bottom Sheet States
     var selectedTransaction by remember { mutableStateOf<Transaction?>(null) }
@@ -173,7 +176,7 @@ fun IncomeExpenseScreen(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(Color.White)
+                    .background(AppTheme.colors.card)
                     .padding(top = 16.dp, bottom = 16.dp)
             ) {
                 Row(
@@ -184,18 +187,18 @@ fun IncomeExpenseScreen(
                         modifier = Modifier
                             .size(44.dp)
                             .clip(RoundedCornerShape(14.dp))
-                            .background(Color(0xFFF1F5F9))
+                            .background(AppTheme.colors.surfaceMuted)
                             .clickable { navController.popBackStack() },
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(Icons.Rounded.ArrowBackIosNew, contentDescription = stringResource(R.string.desc_back), tint = Color(0xFF334155))
+                        Icon(Icons.Rounded.ArrowBackIosNew, contentDescription = stringResource(R.string.desc_back), tint = AppTheme.colors.textStrong)
                     }
                     Spacer(modifier = Modifier.width(16.dp))
                     Text(
                         text = stringResource(R.string.title_income_expense),
                         fontSize = 24.sp,
                         fontWeight = FontWeight.ExtraBold,
-                        color = Color(0xFF1E293B)
+                        color = AppTheme.colors.textPrimary
                     )
                 }
             }
@@ -219,15 +222,15 @@ fun IncomeExpenseScreen(
                         OutlinedTextField(
                             value = searchQuery,
                             onValueChange = { searchQuery = it },
-                            placeholder = { Text(stringResource(R.string.hint_search), color = Color.Gray, fontSize = 14.sp) },
+                            placeholder = { Text(stringResource(R.string.hint_search), color = AppTheme.colors.textMuted, fontSize = 14.sp) },
                             leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = "Search", tint = themeColor) },
                             modifier = Modifier.weight(1f).height(52.dp),
                             shape = RoundedCornerShape(14.dp),
                             colors = OutlinedTextFieldDefaults.colors(
                                 focusedBorderColor = themeColor,
-                                unfocusedBorderColor = Color.LightGray.copy(alpha = 0.5f),
-                                focusedContainerColor = Color.White,
-                                unfocusedContainerColor = Color.White
+                                unfocusedBorderColor = AppTheme.colors.outline.copy(alpha = 0.5f),
+                                focusedContainerColor = AppTheme.colors.card,
+                                unfocusedContainerColor = AppTheme.colors.card
                             ),
                             singleLine = true
                         )
@@ -331,7 +334,7 @@ fun IncomeExpenseScreen(
                                     Spacer(modifier = Modifier.height(20.dp))
                                     Text(
                                         text = if (selectedTabIndex == 0) stringResource(R.string.msg_no_income) else stringResource(R.string.msg_no_expense),
-                                        fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color(0xFF64748B)
+                                        fontSize = 18.sp, fontWeight = FontWeight.Bold, color = AppTheme.colors.textSecondary
                                     )
                                 }
                             }
@@ -365,15 +368,15 @@ fun IncomeExpenseScreen(
 
             AlertDialog(
                 onDismissRequest = { showCustomDateDialog = false },
-                containerColor = Color.White,
-                title = { Text(stringResource(R.string.title_select_date), fontWeight = FontWeight.Bold, color = Color(0xFF1E293B)) },
+                containerColor = AppTheme.colors.card,
+                title = { Text(stringResource(R.string.title_select_date), fontWeight = FontWeight.Bold, color = AppTheme.colors.textPrimary) },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                         OutlinedButton(
                             onClick = { showStartDatePicker = true },
                             modifier = Modifier.fillMaxWidth().height(56.dp),
                             shape = RoundedCornerShape(12.dp),
-                            colors = ButtonDefaults.outlinedButtonColors(contentColor = if (customStartDate != null) themeColor else Color.Gray)
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = if (customStartDate != null) themeColor else AppTheme.colors.textMuted)
                         ) {
                             Icon(Icons.Rounded.CalendarToday, contentDescription = null, modifier = Modifier.size(20.dp))
                             Spacer(modifier = Modifier.width(8.dp))
@@ -383,7 +386,7 @@ fun IncomeExpenseScreen(
                             onClick = { showEndDatePicker = true },
                             modifier = Modifier.fillMaxWidth().height(56.dp),
                             shape = RoundedCornerShape(12.dp),
-                            colors = ButtonDefaults.outlinedButtonColors(contentColor = if (customEndDate != null) themeColor else Color.Gray)
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = if (customEndDate != null) themeColor else AppTheme.colors.textMuted)
                         ) {
                             Icon(Icons.Rounded.CalendarToday, contentDescription = null, modifier = Modifier.size(20.dp))
                             Spacer(modifier = Modifier.width(8.dp))
@@ -405,7 +408,7 @@ fun IncomeExpenseScreen(
                         customStartDate = null
                         customEndDate = null
                     }) {
-                        Text(stringResource(R.string.btn_cancel), color = Color.Gray)
+                        Text(stringResource(R.string.btn_cancel), color = AppTheme.colors.textMuted)
                     }
                 }
             )
@@ -422,7 +425,7 @@ fun IncomeExpenseScreen(
                         showStartDatePicker = false
                     }) { Text(stringResource(R.string.btn_ok), fontWeight = FontWeight.Bold, color = themeColor) }
                 },
-                dismissButton = { TextButton(onClick = { showStartDatePicker = false }) { Text(stringResource(R.string.btn_cancel), color = Color.Gray) } }
+                dismissButton = { TextButton(onClick = { showStartDatePicker = false }) { Text(stringResource(R.string.btn_cancel), color = AppTheme.colors.textMuted) } }
             ) { DatePicker(state = datePickerState, title = { Text(stringResource(R.string.title_start_date), modifier = Modifier.padding(16.dp), fontWeight = FontWeight.Bold) }) }
         }
 
@@ -437,7 +440,7 @@ fun IncomeExpenseScreen(
                         showEndDatePicker = false
                     }) { Text(stringResource(R.string.btn_ok), fontWeight = FontWeight.Bold, color = themeColor) }
                 },
-                dismissButton = { TextButton(onClick = { showEndDatePicker = false }) { Text(stringResource(R.string.btn_cancel), color = Color.Gray) } }
+                dismissButton = { TextButton(onClick = { showEndDatePicker = false }) { Text(stringResource(R.string.btn_cancel), color = AppTheme.colors.textMuted) } }
             ) { DatePicker(state = datePickerState, title = { Text(stringResource(R.string.title_end_date), modifier = Modifier.padding(16.dp), fontWeight = FontWeight.Bold) }) }
         }
 
@@ -449,7 +452,7 @@ fun IncomeExpenseScreen(
             ModalBottomSheet(
                 onDismissRequest = { selectedTransaction = null },
                 sheetState = sheetState,
-                containerColor = Color.White,
+                containerColor = AppTheme.colors.card,
                 dragHandle = { BottomSheetDefaults.DragHandle() }
             ) {
                 Column(
@@ -463,7 +466,7 @@ fun IncomeExpenseScreen(
                         Text(tx.category.take(1).uppercase(), fontWeight = FontWeight.ExtraBold, fontSize = 32.sp, color = themeColor)
                     }
                     Spacer(modifier = Modifier.height(16.dp))
-                    Text(tx.title, fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Color(0xFF1E293B))
+                    Text(tx.title, fontSize = 24.sp, fontWeight = FontWeight.Bold, color = AppTheme.colors.textPrimary)
 
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
@@ -475,18 +478,18 @@ fun IncomeExpenseScreen(
                     )
 
                     Spacer(modifier = Modifier.height(24.dp))
-                    HorizontalDivider(color = Color(0xFFF1F5F9))
+                    HorizontalDivider(color = AppTheme.colors.surfaceMuted)
                     Spacer(modifier = Modifier.height(24.dp))
 
                     val sdf = SimpleDateFormat("dd MMM, yyyy  •  hh:mm a", Locale.getDefault())
 
                     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                         IncomeExpenseDetailRow(icon = Icons.Rounded.Category, label = stringResource(R.string.label_category), value = tx.category, color = themeColor)
-                        IncomeExpenseDetailRow(icon = Icons.Rounded.CalendarToday, label = stringResource(R.string.label_date_time), value = sdf.format(Date(tx.date)), color = Color.Gray)
+                        IncomeExpenseDetailRow(icon = Icons.Rounded.CalendarToday, label = stringResource(R.string.label_date_time), value = sdf.format(Date(tx.date)), color = AppTheme.colors.textMuted)
 
                         val noteStr = try { tx.javaClass.getMethod("getNote").invoke(tx) as? String } catch (e: Exception) { null }
                         if (!noteStr.isNullOrBlank()) {
-                            IncomeExpenseDetailRow(icon = Icons.Rounded.Subject, label = stringResource(R.string.label_note), value = noteStr, color = Color.Gray)
+                            IncomeExpenseDetailRow(icon = Icons.Rounded.Subject, label = stringResource(R.string.label_note), value = noteStr, color = AppTheme.colors.textMuted)
                         }
                     }
 
@@ -502,18 +505,18 @@ fun IncomeExpenseScreen(
                             },
                             modifier = Modifier.weight(1f).height(50.dp),
                             shape = RoundedCornerShape(14.dp),
-                            border = BorderStroke(1.dp, Color(0xFFE2E8F0))
+                            border = BorderStroke(1.dp, AppTheme.colors.border)
                         ) {
-                            Icon(Icons.Filled.Edit, contentDescription = "Edit", tint = Color(0xFF64748B))
+                            Icon(Icons.Filled.Edit, contentDescription = "Edit", tint = AppTheme.colors.textSecondary)
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text(stringResource(R.string.btn_edit), fontWeight = FontWeight.Bold, color = Color(0xFF64748B))
+                            Text(stringResource(R.string.btn_edit), fontWeight = FontWeight.Bold, color = AppTheme.colors.textSecondary)
                         }
                         OutlinedButton(
                             onClick = { showDeleteDialog = true }, // Show Confirmation Dialog
                             modifier = Modifier.weight(1f).height(50.dp),
                             shape = RoundedCornerShape(14.dp),
-                            border = BorderStroke(1.dp, Color(0xFFFEE2E2)),
-                            colors = ButtonDefaults.outlinedButtonColors(containerColor = Color(0xFFFEF2F2))
+                            border = BorderStroke(1.dp, themed(Color(0xFFFEE2E2), DarkTint.red)),
+                            colors = ButtonDefaults.outlinedButtonColors(containerColor = themed(Color(0xFFFEF2F2), DarkTint.red))
                         ) {
                             Icon(Icons.Filled.Delete, contentDescription = "Delete", tint = Color(0xFFF43F5E))
                             Spacer(modifier = Modifier.width(8.dp))
@@ -527,7 +530,7 @@ fun IncomeExpenseScreen(
             if (showDeleteDialog) {
                 AlertDialog(
                     onDismissRequest = { showDeleteDialog = false },
-                    containerColor = Color.White,
+                    containerColor = AppTheme.colors.card,
                     title = { Text(stringResource(R.string.title_delete_transaction), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.error) },
                     text = { Text(stringResource(R.string.msg_confirm_delete_transaction)) },
                     confirmButton = {
@@ -538,7 +541,7 @@ fun IncomeExpenseScreen(
                                 selectedTransaction = null
                                 Toast.makeText(context, context.getString(R.string.msg_deleted_successfully), Toast.LENGTH_SHORT).show()
                             },
-                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
+                            colors = ButtonDefaults.buttonColors(contentColor = Color.White, containerColor = MaterialTheme.colorScheme.error),
                             shape = RoundedCornerShape(12.dp)
                         ) {
                             Text(stringResource(R.string.btn_yes_delete), fontWeight = FontWeight.Bold)
@@ -546,7 +549,7 @@ fun IncomeExpenseScreen(
                     },
                     dismissButton = {
                         TextButton(onClick = { showDeleteDialog = false }) {
-                            Text(stringResource(R.string.btn_cancel), color = Color.Gray, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.btn_cancel), color = AppTheme.colors.textMuted, fontWeight = FontWeight.Bold)
                         }
                     }
                 )
@@ -561,7 +564,7 @@ fun IncomeExpenseCompactToggle(selectedIndex: Int, onTabSelected: (Int) -> Unit,
     Row(
         modifier = Modifier
             .clip(RoundedCornerShape(50))
-            .background(Color.White.copy(alpha = 0.5f))
+            .background(AppTheme.colors.toggleTrack)
             .padding(4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -578,7 +581,7 @@ fun IncomeExpenseCompactToggle(selectedIndex: Int, onTabSelected: (Int) -> Unit,
             ) {
                 Text(
                     text = title,
-                    color = if (isSelected) Color.White else Color(0xFF64748B),
+                    color = if (isSelected) Color.White else AppTheme.colors.textSecondary,
                     fontWeight = FontWeight.Bold,
                     fontSize = 13.sp
                 )
@@ -605,10 +608,10 @@ private fun SharedDateRangeFilter(selectedOption: String, themeColor: Color, mod
             onClick = { expanded = true },
             modifier = Modifier.fillMaxWidth().height(52.dp),
             shape = RoundedCornerShape(14.dp),
-            border = BorderStroke(1.dp, Color.LightGray.copy(alpha = 0.5f)),
+            border = BorderStroke(1.dp, AppTheme.colors.outline.copy(alpha = 0.5f)),
             colors = ButtonDefaults.outlinedButtonColors(
                 contentColor = themeColor,
-                containerColor = Color.White
+                containerColor = AppTheme.colors.card
             ),
             contentPadding = PaddingValues(horizontal = 12.dp)
         ) {
@@ -626,7 +629,7 @@ private fun SharedDateRangeFilter(selectedOption: String, themeColor: Color, mod
         DropdownMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false },
-            modifier = Modifier.background(Color.White)
+            modifier = Modifier.background(AppTheme.colors.card)
         ) {
             options.forEach { selectionOption ->
                 DropdownMenuItem(
@@ -634,7 +637,7 @@ private fun SharedDateRangeFilter(selectedOption: String, themeColor: Color, mod
                         Text(
                             text = selectionOption,
                             fontWeight = if (selectedOption == selectionOption) FontWeight.Bold else FontWeight.Normal,
-                            color = if (selectedOption == selectionOption) themeColor else Color(0xFF1E293B)
+                            color = if (selectedOption == selectionOption) themeColor else AppTheme.colors.textPrimary
                         )
                     },
                     onClick = {
@@ -664,7 +667,7 @@ fun IncomeExpenseItemCard(
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
             .clickable { onClick() },
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = AppTheme.colors.card),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
         shape = RoundedCornerShape(12.dp)
     ) {
@@ -710,7 +713,7 @@ fun IncomeExpenseItemCard(
                             text = if (titleText.isNotBlank() && titleText != "-") titleText else categoryText,
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFF1E293B),
+                            color = AppTheme.colors.textPrimary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -721,13 +724,13 @@ fun IncomeExpenseItemCard(
                                 modifier = Modifier
                                     .size(4.dp)
                                     .clip(CircleShape)
-                                    .background(Color(0xFFCBD5E1))
+                                    .background(AppTheme.colors.dot)
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
                                 text = categoryText,
                                 fontSize = 12.sp,
-                                color = Color(0xFF64748B)
+                                color = AppTheme.colors.textSecondary
                             )
                         }
                     }
@@ -789,8 +792,8 @@ fun IncomeExpenseDetailRow(icon: androidx.compose.ui.graphics.vector.ImageVector
         }
         Spacer(modifier = Modifier.width(16.dp))
         Column(modifier = Modifier.weight(1f)) {
-            Text(label, fontSize = 12.sp, color = Color(0xFF64748B), fontWeight = FontWeight.Medium)
-            Text(value, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Color(0xFF1E293B))
+            Text(label, fontSize = 12.sp, color = AppTheme.colors.textSecondary, fontWeight = FontWeight.Medium)
+            Text(value, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = AppTheme.colors.textPrimary)
         }
     }
 }

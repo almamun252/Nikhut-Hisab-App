@@ -394,4 +394,10 @@
     <string name="backup_conflict_desc">গুগল ড্রাইভে %1$dটি হিসাবের একটি আলাদা ব্যাকআপ আছে। এই ফোনে আছে %2$dটি। এগিয়ে গেলে পুরোনো ব্যাকআপটি হারিয়ে যাবে। আগের হিসাব ফেরত চাইলে বাতিল করে \"Restore Data\" চাপুন।</string>
     <string name="backup_conflict_unreadable_desc">গুগল ড্রাইভের ব্যাকআপটি পড়া যাচ্ছে না। এগিয়ে গেলে সেটির জায়গায় এই ফোনের ডেটা বসবে।</string>
     <string name="btn_replace_old_backup">ব্যাকআপ বদলান</string>
+
+    <!-- Theme -->
+    <string name="theme_title">থিম</string>
+    <string name="theme_system">ফোনের মতো</string>
+    <string name="theme_light">লাইট</string>
+    <string name="theme_dark">ডার্ক</string>
 </resources>
