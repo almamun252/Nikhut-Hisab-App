@@ -22,5 +22,26 @@ data class Transaction(
     val userId: String = "",               // ইউজারের ফায়ারবেস UID
     val isSynced: Boolean = false,         // সার্ভারে আপলোড হয়েছে কি না
     val isDeleted: Boolean = false,        // ইউজার ডিলিট করেছে কি না (Soft Delete)
-    val updatedAt: Long = System.currentTimeMillis() // সর্বশেষ আপডেটের সময়
+    val updatedAt: Long = System.currentTimeMillis(), // সর্বশেষ আপডেটের সময়
+
+    // ধার শোধ/ফেরতের হিস্ট্রি এন্ট্রি কি না। এই টাকা মূল ধারের settledAmount-এ আগেই গোনা হয়,
+    // তাই ব্যালেন্সে আবার যোগ-বিয়োগ করা হয় না।
+    val isDebtSettlement: Boolean = false
 )
+
+/** Text that versions 4.2.0 and 4.2.1 wrote on repayment entries before [Transaction.isDebtSettlement] existed. */
+object DebtSettlementText {
+    const val NOTE = "আংশিক/সম্পূর্ণ ধার নিষ্পত্তি"
+    const val LENDING_SUFFIX = " (ধার ফেরত)"
+    const val BORROWING_SUFFIX = " (ধার পরিশোধ)"
+    val LOAN_CATEGORIES = listOf("ধার/লোন", "Loan/Borrow")
+}
+
+/** Marks repayment entries from backups made by 4.2.0/4.2.1. Keep in step with MIGRATION_6_7. */
+fun Transaction.withLegacySettlementFlag(): Transaction {
+    if (isDebtSettlement || (type != "Income" && type != "Expense")) return this
+    val suffix = if (type == "Income") DebtSettlementText.LENDING_SUFFIX else DebtSettlementText.BORROWING_SUFFIX
+    val isSettlement = note == DebtSettlementText.NOTE ||
+            (title.endsWith(suffix) && category in DebtSettlementText.LOAN_CATEGORIES)
+    return if (isSettlement) copy(isDebtSettlement = true) else this
+}

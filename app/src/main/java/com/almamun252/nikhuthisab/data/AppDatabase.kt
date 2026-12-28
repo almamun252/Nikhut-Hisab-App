@@ -7,12 +7,13 @@ import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.almamun252.nikhuthisab.model.Budget
+import com.almamun252.nikhuthisab.model.DebtSettlementText
 import com.almamun252.nikhuthisab.model.RoughTransaction
 import com.almamun252.nikhuthisab.model.ShoppingItem
 import com.almamun252.nikhuthisab.model.Transaction
 
-// ভার্সন 6 করা হলো
-@Database(entities = [Transaction::class, Budget::class, RoughTransaction::class, ShoppingItem::class], version = 6, exportSchema = false)
+// ভার্সন 7 করা হলো
+@Database(entities = [Transaction::class, Budget::class, RoughTransaction::class, ShoppingItem::class], version = 7, exportSchema = false)
 abstract class AppDatabase : RoomDatabase() {
 
     abstract fun transactionDao(): TransactionDao
@@ -97,15 +98,40 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        // মাইগ্রেশন (৬ থেকে ৭) - ধার শোধের এন্ট্রি আলাদা করে চিহ্নিত করা, যাতে ব্যালেন্সে দুবার গোনা না হয়
+        val MIGRATION_6_7 = object : Migration(6, 7) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL("ALTER TABLE transactions ADD COLUMN isDebtSettlement INTEGER NOT NULL DEFAULT 0")
+                val (loanBn, loanEn) = DebtSettlementText.LOAN_CATEGORIES
+                database.execSQL(
+                    """
+                    UPDATE transactions SET isDebtSettlement = 1
+                    WHERE type IN ('Income', 'Expense') AND (
+                        note = ?
+                        OR (category IN (?, ?) AND (
+                            (type = 'Income' AND title LIKE '%' || ?)
+                            OR (type = 'Expense' AND title LIKE '%' || ?)
+                        ))
+                    )
+                    """.trimIndent(),
+                    arrayOf<Any>(
+                        DebtSettlementText.NOTE, loanBn, loanEn,
+                        DebtSettlementText.LENDING_SUFFIX, DebtSettlementText.BORROWING_SUFFIX
+                    )
+                )
+            }
+        }
+
         fun getDatabase(context: Context): AppDatabase {
             return INSTANCE ?: synchronized(this) {
+                INSTANCE?.let { return it }
                 val instance = Room.databaseBuilder(
                     context.applicationContext,
                     AppDatabase::class.java,
                     "nikhut_hisab_database"
                 )
-                    // এখানে নতুন MIGRATION_5_6 যুক্ত করা হলো
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
+                    // এখানে নতুন MIGRATION_6_7 যুক্ত করা হলো
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
                     .build()
                 INSTANCE = instance
                 instance

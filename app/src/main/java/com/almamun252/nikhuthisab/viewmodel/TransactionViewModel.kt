@@ -7,11 +7,13 @@ import com.almamun252.nikhuthisab.data.AppDatabase
 import com.almamun252.nikhuthisab.data.TransactionRepository
 import com.almamun252.nikhuthisab.model.Transaction
 import com.almamun252.nikhuthisab.worker.ReminderScheduler
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.concurrent.TimeUnit
 
 class TransactionViewModel(application: Application) : AndroidViewModel(application) {
@@ -62,17 +64,35 @@ class TransactionViewModel(application: Application) : AndroidViewModel(applicat
         )
     }
 
+    // স্ক্রিন বন্ধ হয়ে গেলেও সেভ এবং রিমাইন্ডার যেন একসাথে শেষ হয়
+    private fun launchSave(block: suspend () -> Unit) = viewModelScope.launch {
+        withContext(NonCancellable) { block() }
+    }
+
     // সেভ বাটনে ক্লিক করলে এই ফাংশনটি কল হবে
-    fun insertTransaction(transaction: Transaction) = viewModelScope.launch {
-        repository.insertTransaction(transaction)
+    fun insertTransaction(transaction: Transaction) = launchSave {
+        // রিমাইন্ডার ডাটাবেসের আসল id দিয়ে বসানো হয়, যাতে পরে এডিট বা ডিলিটে খুঁজে পাওয়া যায়
+        val id = repository.insertTransaction(transaction).toInt()
+        ReminderScheduler.syncDebtReminder(getApplication(), transaction.copy(id = id), notifyIfLate = true)
+    }
+
+    // এডিট করার ফাংশন
+    fun updateTransaction(transaction: Transaction) = launchSave {
+        repository.updateTransaction(transaction)
+        ReminderScheduler.syncDebtReminder(getApplication(), transaction, notifyIfLate = true)
+    }
+
+    // ধার আংশিক বা সম্পূর্ণ শোধ করার ফাংশন
+    fun recordRepayment(updatedDebt: Transaction, payment: Transaction) = launchSave {
+        repository.recordRepayment(updatedDebt, payment)
+        ReminderScheduler.syncDebtReminder(getApplication(), updatedDebt, notifyIfLate = false)
     }
 
     // ডিলিট করার ফাংশন
-    fun deleteTransaction(transaction: Transaction) = viewModelScope.launch {
+    fun deleteTransaction(transaction: Transaction) = launchSave {
         repository.deleteTransaction(transaction)
 
         // লেনদেন ডিলিট হলে সাথে সাথে তার ব্যাকগ্রাউন্ড নোটিফিকেশন অ্যালার্মটিও ক্যানসেল করে দেওয়া
-        val reminderId = if (transaction.id != 0) transaction.id else transaction.hashCode()
-        ReminderScheduler.cancelReminder(getApplication(), reminderId)
+        ReminderScheduler.cancelReminder(getApplication(), transaction.id)
     }
 }

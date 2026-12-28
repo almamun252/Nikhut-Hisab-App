@@ -8,12 +8,57 @@ import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
+import com.almamun252.nikhuthisab.data.AppDatabase
+import com.almamun252.nikhuthisab.model.Transaction
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
 import java.util.concurrent.TimeUnit
 
 object ReminderScheduler {
 
+    /**
+     * Makes the stored reminder match the saved debt: scheduled while money is outstanding and
+     * the deadline is ahead, cancelled otherwise. [debt] must carry its database id.
+     *
+     * When the deadline is under 24 hours away, [notifyIfLate] sends the reminder shortly;
+     * pass false when the user has not just set the deadline, to avoid repeating it.
+     */
+    fun syncDebtReminder(context: Context, debt: Transaction, notifyIfLate: Boolean) {
+        if (debt.type != "Lending" && debt.type != "Borrowing") return
+        val now = System.currentTimeMillis()
+        val dueDate = debt.dueDate
+        val remaining = debt.amount - debt.settledAmount
+        if (dueDate == null || dueDate <= now || remaining <= 0) {
+            cancelReminder(context, debt.id)
+            return
+        }
+        if (!notifyIfLate && dueDate - TimeUnit.HOURS.toMillis(24) <= now) return
+        scheduleReminder(context, debt.id, debt.title, remaining.toFloat(), debt.type, dueDate)
+    }
+
+    /** Drops every debt reminder and schedules them again from the database. */
+    suspend fun rebuildDebtReminders(context: Context) = withContext(Dispatchers.IO) {
+        val app = context.applicationContext
+        // WorkManager tags each request with its worker class. This also covers reminders that
+        // 4.2.1 and older stored under ids which can no longer be looked up.
+        WorkManager.getInstance(app).cancelAllWorkByTag(NotificationWorker::class.java.name)
+        scheduleDailyReminder(app) // shares the worker class, so it was cancelled above
+        AppDatabase.getDatabase(app).transactionDao().getAllTransactions().first()
+            .forEach { syncDebtReminder(app, it, notifyIfLate = false) }
+    }
+
+    /** Runs [rebuildDebtReminders] once after updating from 4.2.1 or older. */
+    suspend fun rebuildLegacyDebtReminders(context: Context) {
+        val prefs = context.applicationContext
+            .getSharedPreferences("daily_reminder_settings", Context.MODE_PRIVATE)
+        if (prefs.getBoolean("debt_reminders_use_database_id", false)) return
+        rebuildDebtReminders(context)
+        prefs.edit().putBoolean("debt_reminders_use_database_id", true).apply()
+    }
+
     // দেনা-পাওনা নির্দিষ্ট তারিখের রিমাইন্ডার
-    fun scheduleReminder(
+    private fun scheduleReminder(
         context: Context,
         transactionId: Int,
         title: String,

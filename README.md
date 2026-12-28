@@ -36,7 +36,7 @@ Background work uses WorkManager. Battery management and network availability ma
 
 ## Database
 
-`AppDatabase` uses schema version **6**, with migrations from version 1 through version 6.
+`AppDatabase` uses schema version **7**, with migrations from version 1 through version 7.
 
 | Table | Purpose |
 | --- | --- |
@@ -121,7 +121,8 @@ Verify language selection, guest mode, record entry, Google login, and **Backup 
 - Backup JSON includes transactions, budgets, rough entries, and shopping items.
 - It is stored as `nikhut_hisab_backup.json` in Drive's application data folder, not as a normal file visible in My Drive.
 - Subsequent backups update the existing backup when found. This is a snapshot, not continuous synchronization or versioned backup history.
-- Restore is intended to replace current records with the backup. The implementation deletes existing records before reinserting them; deletion and reinsertion are not one atomic transaction. A failed restore may leave incomplete data.
+- A backup is not uploaded automatically when the phone has no records, or when most transactions in the existing Drive backup are missing from the phone (for example, on a new phone before restoring). The app shows a notification instead, and **Backup Now** asks before replacing such a backup.
+- Restore replaces current records with the backup in one database transaction. If it fails, or the backup is empty, the existing records are kept.
 - Backup JSON does not include all local preferences or the Firebase authentication session.
 
 ## Repository configuration

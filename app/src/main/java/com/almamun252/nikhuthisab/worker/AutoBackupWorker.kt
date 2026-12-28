@@ -3,7 +3,9 @@ package com.almamun252.nikhuthisab.worker
 import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.util.Log
@@ -13,7 +15,10 @@ import androidx.core.content.ContextCompat
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
+import com.almamun252.nikhuthisab.MainActivity
 import com.almamun252.nikhuthisab.R
+import com.almamun252.nikhuthisab.utils.BackupCheck
+import com.almamun252.nikhuthisab.utils.BackupGuard
 import com.almamun252.nikhuthisab.utils.BackupRestoreManager
 import com.almamun252.nikhuthisab.utils.GoogleDriveHelper
 import com.google.android.gms.auth.api.signin.GoogleSignIn
@@ -58,12 +63,29 @@ class AutoBackupWorker(
                 return@withContext failure("google_account_mismatch")
             }
             val helper = GoogleDriveHelper(context)
-            val json = BackupRestoreManager(context).createBackupJson()
+            val drive = helper.getDriveService(account)
+            val backupManager = BackupRestoreManager(context)
+            val backup = backupManager.createBackup()
+            // A new or cleared phone must not replace a good backup with little or no data.
+            when (val check = BackupGuard.check(backup, helper.downloadBackupOrThrow(drive))) {
+                is BackupCheck.LocalEmpty -> {
+                    if (check.remoteRecords == 0) {
+                        return@withContext Result.success(workDataOf("status" to "nothing_to_back_up"))
+                    }
+                    showActionNeededNotification()
+                    return@withContext failure("restore_needed_before_backup")
+                }
+                is BackupCheck.DifferentData -> {
+                    showActionNeededNotification()
+                    return@withContext failure("drive_has_different_data")
+                }
+                BackupCheck.SafeToUpload -> Unit
+            }
             if (!ReminderScheduler.isAutoBackupEnabled(context) ||
                 FirebaseAuth.getInstance().currentUser?.uid != expectedUid) {
                 return@withContext Result.success()
             }
-            helper.uploadBackupOrThrow(helper.getDriveService(account), json)
+            helper.uploadBackupOrThrow(drive, backupManager.toJson(backup))
             val completedAt = System.currentTimeMillis()
             context.getSharedPreferences("nightly_backup_status", Context.MODE_PRIVATE).edit()
                 .putLong("last_success_at", completedAt).remove("last_error").apply()
@@ -106,7 +128,17 @@ class AutoBackupWorker(
             .edit().putString("last_error", reason).apply()
     }
 
-    private fun showSuccessNotification() {
+    private fun showSuccessNotification() = showNotification(
+        context.getString(R.string.backup_success_title),
+        context.getString(R.string.backup_success_desc)
+    )
+
+    private fun showActionNeededNotification() = showNotification(
+        context.getString(R.string.backup_paused_title),
+        context.getString(R.string.backup_paused_desc)
+    )
+
+    private fun showNotification(title: String, text: String) {
         if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(
                 context, Manifest.permission.POST_NOTIFICATIONS
             ) != PackageManager.PERMISSION_GRANTED) return
@@ -117,12 +149,18 @@ class AutoBackupWorker(
                 NotificationManager.IMPORTANCE_LOW
             ))
             manager.notify(101, NotificationAppearance.apply(context, NotificationCompat.Builder(context, CHANNEL_ID))
-                .setContentTitle(context.getString(R.string.backup_success_title))
-                .setContentText(context.getString(R.string.backup_success_desc))
+                .setContentTitle(title)
+                .setContentText(text)
+                .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+                .setContentIntent(PendingIntent.getActivity(
+                    context, 101, Intent(context, MainActivity::class.java)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                ))
                 .setAutoCancel(true)
                 .build())
         } catch (e: RuntimeException) {
-            Log.w(TAG, "Backup saved; success notification unavailable")
+            Log.w(TAG, "Backup notification unavailable")
         }
     }
 }

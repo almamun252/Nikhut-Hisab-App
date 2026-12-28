@@ -380,4 +380,18 @@
     <string name="notif_payment_borrowing">আপনার %1$s-কে %2$d টাকা দেওয়ার কথা।</string>
 
     <string name="notif_daily_channel_name">প্রতিদিনের হিসাবের রিমাইন্ডার</string>
+
+    <!-- Backup and restore safety -->
+    <string name="backup_paused_title">ডেটা সুরক্ষার জন্য ব্যাকআপ থামানো হয়েছে</string>
+    <string name="backup_paused_desc">গুগল ড্রাইভের ব্যাকআপ এই ফোনের হিসাবের সাথে মিলছে না। প্রোফাইলে গিয়ে আগের হিসাব ফেরত আনতে \"Restore Data\", অথবা নতুন করে রাখতে \"এখনই ব্যাকআপ নিন\" চাপুন।</string>
+    <string name="msg_nothing_to_back_up">এই ফোনে ব্যাকআপ রাখার মতো কোনো হিসাব নেই।</string>
+    <string name="msg_backup_is_empty">ব্যাকআপটি খালি। আপনার ফোনের ডেটা বদলানো হয়নি।</string>
+    <string name="msg_restore_failed_data_kept">রিস্টোর করা যায়নি। আপনার ফোনের ডেটা বদলানো হয়নি।</string>
+    <string name="restore_confirm_title">গুগল ড্রাইভ থেকে রিস্টোর করবেন?</string>
+    <string name="restore_confirm_desc">এই ফোনের সব হিসাবের জায়গায় ব্যাকআপের হিসাব বসবে। যেসব হিসাব ব্যাকআপে নেই, সেগুলো মুছে যাবে।</string>
+    <string name="btn_replace_with_backup">রিস্টোর করুন</string>
+    <string name="backup_conflict_title">পুরোনো ব্যাকআপ বদলে ফেলবেন?</string>
+    <string name="backup_conflict_desc">গুগল ড্রাইভে %1$dটি হিসাবের একটি আলাদা ব্যাকআপ আছে। এই ফোনে আছে %2$dটি। এগিয়ে গেলে পুরোনো ব্যাকআপটি হারিয়ে যাবে। আগের হিসাব ফেরত চাইলে বাতিল করে \"Restore Data\" চাপুন।</string>
+    <string name="backup_conflict_unreadable_desc">গুগল ড্রাইভের ব্যাকআপটি পড়া যাচ্ছে না। এগিয়ে গেলে সেটির জায়গায় এই ফোনের ডেটা বসবে।</string>
+    <string name="btn_replace_old_backup">ব্যাকআপ বদলান</string>
 </resources>

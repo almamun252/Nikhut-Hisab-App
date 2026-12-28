@@ -34,7 +34,6 @@ import androidx.navigation.NavController
 import com.almamun252.nikhuthisab.R
 import com.almamun252.nikhuthisab.data.LanguagePreferences // 🔥 এটি যুক্ত করা হয়েছে
 import com.almamun252.nikhuthisab.model.Transaction
-import com.almamun252.nikhuthisab.worker.ReminderScheduler
 import com.almamun252.nikhuthisab.viewmodel.TransactionViewModel
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -265,30 +264,14 @@ fun AddDebtCreditScreen(
                         )
 
                         if (transactionId != null && existingTransaction != null) {
-                            viewModel.deleteTransaction(existingTransaction)
-                            viewModel.insertTransaction(transaction)
+                            viewModel.updateTransaction(transaction)
                             Toast.makeText(context, context.getString(R.string.msg_updated_successfully), Toast.LENGTH_SHORT).show()
                         } else {
                             viewModel.insertTransaction(transaction)
                             Toast.makeText(context, context.getString(R.string.msg_saved_successfully), Toast.LENGTH_SHORT).show()
                         }
 
-                        // --- নোটিফিকেশন শিডিউল বা ক্যানসেল করা ---
-                        val reminderId = if (transaction.id != 0) transaction.id else transaction.hashCode()
-
-                        if (dueDateMillis != null) {
-                            ReminderScheduler.scheduleReminder(
-                                context = context,
-                                transactionId = reminderId,
-                                title = finalTitle,
-                                amount = amountValue.toFloat(),
-                                type = type,
-                                dueDate = dueDateMillis!!
-                            )
-                        } else {
-                            ReminderScheduler.cancelReminder(context, reminderId)
-                        }
-
+                        // রিমাইন্ডার বসানো বা বাতিল করার কাজ ViewModel সেভ করার পরেই করে নেয়
                         navController.popBackStack()
                     },
                     modifier = Modifier.fillMaxWidth().height(60.dp),

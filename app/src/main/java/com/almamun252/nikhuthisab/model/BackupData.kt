@@ -9,4 +9,7 @@ data class BackupData(
     val roughTransactions: List<RoughTransaction> = emptyList(),
     val shoppingItems: List<ShoppingItem> = emptyList(),
     val backupTimestamp: Long = System.currentTimeMillis() // ব্যাকআপের সময় মনে রাখার জন্য
-)
+) {
+    fun recordCount(): Int =
+        transactions.size + budgets.size + roughTransactions.size + shoppingItems.size
+}

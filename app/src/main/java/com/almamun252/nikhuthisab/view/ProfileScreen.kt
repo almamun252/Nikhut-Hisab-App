@@ -74,6 +74,9 @@ fun ProfileScreen(
     // 🔥 লগ-আউট কনফার্মেশন ডায়ালগের জন্য স্টেট
     var showLogoutDialog by remember { mutableStateOf(false) }
 
+    // রিস্টোর করলে ফোনের ডেটা মুছে যায়, তাই আগে নিশ্চিত করা হয়
+    var showRestoreDialog by remember { mutableStateOf(false) }
+
     val scrollState = rememberScrollState()
 
     // --- Google Auth Launcher ---
@@ -246,9 +249,7 @@ fun ProfileScreen(
                 if (isGuestMode) {
                     showLoginSheet = true
                 } else if (!uiState.isBackingUp && !uiState.isRestoring) {
-                    viewModel.triggerRestore { isSuccess, message ->
-                        Toast.makeText(context, message, Toast.LENGTH_LONG).show()
-                    }
+                    showRestoreDialog = true
                 }
             }
         )
@@ -301,6 +302,65 @@ fun ProfileScreen(
         }
 
         Spacer(modifier = Modifier.height(60.dp))
+    }
+
+    // --- রিস্টোর কনফার্মেশন ডায়ালগ ---
+    if (showRestoreDialog) {
+        AlertDialog(
+            onDismissRequest = { showRestoreDialog = false },
+            title = { Text(stringResource(R.string.restore_confirm_title), fontWeight = FontWeight.Bold) },
+            text = { Text(stringResource(R.string.restore_confirm_desc)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showRestoreDialog = false
+                        viewModel.triggerRestore { _, message ->
+                            Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+                        }
+                    }
+                ) {
+                    Text(stringResource(R.string.btn_replace_with_backup), color = Color.Red, fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showRestoreDialog = false }) {
+                    Text(stringResource(R.string.btn_cancel), color = Color.Gray)
+                }
+            }
+        )
+    }
+
+    // --- ড্রাইভে অন্য ডেটার ব্যাকআপ থাকলে সেটা মুছে ফেলার আগে সতর্কতা ---
+    uiState.backupConflict?.let { conflict ->
+        AlertDialog(
+            onDismissRequest = { viewModel.dismissBackupConflict() },
+            title = { Text(stringResource(R.string.backup_conflict_title), fontWeight = FontWeight.Bold) },
+            text = {
+                Text(
+                    if (conflict.remoteRecords != null) {
+                        stringResource(R.string.backup_conflict_desc, conflict.remoteRecords, conflict.localRecords)
+                    } else {
+                        stringResource(R.string.backup_conflict_unreadable_desc)
+                    }
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        viewModel.triggerBackup(replaceDifferentBackup = true) { _, message ->
+                            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                ) {
+                    Text(stringResource(R.string.btn_replace_old_backup), color = Color.Red, fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { viewModel.dismissBackupConflict() }) {
+                    Text(stringResource(R.string.btn_cancel), color = Color.Gray)
+                }
+            }
+        )
     }
 
     // --- 🔥 লগ-আউট কনফার্মেশন ডায়ালগ ---

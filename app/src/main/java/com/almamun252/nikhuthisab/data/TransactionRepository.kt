@@ -9,8 +9,13 @@ class TransactionRepository(private val transactionDao: TransactionDao) {
     val allTransactions: Flow<List<Transaction>> = transactionDao.getAllTransactions()
 
     // নতুন হিসাব সেভ করার জন্য
-    suspend fun insertTransaction(transaction: Transaction) {
-        transactionDao.insertTransaction(transaction)
+    suspend fun insertTransaction(transaction: Transaction): Long {
+        return transactionDao.insertTransaction(transaction)
+    }
+
+    // ধার শোধের হিসাব সেভ করার জন্য
+    suspend fun recordRepayment(updatedDebt: Transaction, payment: Transaction) {
+        transactionDao.recordRepayment(updatedDebt, payment)
     }
 
     // কোনো হিসাব ডিলিট করার জন্য

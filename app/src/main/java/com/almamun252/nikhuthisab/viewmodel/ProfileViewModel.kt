@@ -12,15 +12,20 @@ import androidx.lifecycle.viewModelScope
 import com.almamun252.nikhuthisab.R
 import com.almamun252.nikhuthisab.repository.AuthRepository
 import com.almamun252.nikhuthisab.repository.FirebaseAuthImpl
+import com.almamun252.nikhuthisab.utils.BackupCheck
+import com.almamun252.nikhuthisab.utils.BackupGuard
 import com.almamun252.nikhuthisab.utils.BackupRestoreManager
+import com.almamun252.nikhuthisab.utils.RestoreResult
 import com.almamun252.nikhuthisab.worker.ReminderScheduler
 import com.almamun252.nikhuthisab.utils.GoogleDriveHelper
 import com.google.android.gms.auth.api.signin.GoogleSignIn
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -33,7 +38,9 @@ data class ProfileUiState(
     val isAutoBackupEnabled: Boolean = true,
     val isDarkModeEnabled: Boolean = false,
     val isBackingUp: Boolean = false,
-    val isRestoring: Boolean = false
+    val isRestoring: Boolean = false,
+    // ড্রাইভের ব্যাকআপ এই ফোনের ডেটার সাথে না মিললে ইউজারের সিদ্ধান্ত লাগবে
+    val backupConflict: BackupCheck.DifferentData? = null
 )
 
 class ProfileViewModel(
@@ -118,9 +125,14 @@ class ProfileViewModel(
     }
 
     // --- Backup & Restore Actions ---
-    fun triggerBackup(onResult: (Boolean, String) -> Unit) {
+    fun dismissBackupConflict() {
+        _uiState.update { it.copy(backupConflict = null) }
+    }
+
+    /** [replaceDifferentBackup] is true only after the user confirmed losing the stored backup. */
+    fun triggerBackup(replaceDifferentBackup: Boolean = false, onResult: (Boolean, String) -> Unit) {
         viewModelScope.launch {
-            _uiState.update { it.copy(isBackingUp = true) }
+            _uiState.update { it.copy(isBackingUp = true, backupConflict = null) }
             showProgressNotification(getApplication<Application>().getString(R.string.backup_notification_title))
 
             try {
@@ -128,8 +140,23 @@ class ProfileViewModel(
 
                 if (account != null) {
                     val driveService = driveHelper.getDriveService(account)
-                    val jsonData = backupManager.createBackupJson()
-                    val isSuccess = driveHelper.uploadBackup(driveService, jsonData)
+                    val backup = backupManager.createBackup()
+                    val storedBackup = driveHelper.downloadBackupOrThrow(driveService)
+                    val check = withContext(Dispatchers.Default) { BackupGuard.check(backup, storedBackup) }
+
+                    if (check is BackupCheck.LocalEmpty) {
+                        _uiState.update { it.copy(isBackingUp = false) }
+                        notificationManager.cancel(notificationId)
+                        onResult(false, getApplication<Application>().getString(R.string.msg_nothing_to_back_up))
+                        return@launch
+                    }
+                    if (check is BackupCheck.DifferentData && !replaceDifferentBackup) {
+                        _uiState.update { it.copy(isBackingUp = false, backupConflict = check) }
+                        notificationManager.cancel(notificationId)
+                        return@launch
+                    }
+
+                    val isSuccess = driveHelper.uploadBackup(driveService, backupManager.toJson(backup))
 
                     if (isSuccess) {
                         fetchLastBackupTimeFromDrive()
@@ -165,19 +192,25 @@ class ProfileViewModel(
 
                 if (account != null) {
                     val driveService = driveHelper.getDriveService(account)
-                    val jsonString = driveHelper.downloadBackup(driveService)
+                    val jsonString = driveHelper.downloadBackupOrThrow(driveService)
 
                     if (jsonString != null) {
-                        val isSuccess = backupManager.restoreFromJson(jsonString)
+                        val restoreResult = backupManager.restoreFromJson(jsonString)
 
-                        if (isSuccess) {
+                        if (restoreResult == RestoreResult.SUCCESS) {
                             _uiState.update { it.copy(isRestoring = false) }
                             showSuccessNotification("Restore Successful!")
                             onResult(true, "Restore Successful! All data recovered.")
                         } else {
                             _uiState.update { it.copy(isRestoring = false) }
                             notificationManager.cancel(notificationId)
-                            onResult(false, "Failed to save restored data to database.")
+                            onResult(
+                                false,
+                                getApplication<Application>().getString(
+                                    if (restoreResult == RestoreResult.EMPTY_BACKUP) R.string.msg_backup_is_empty
+                                    else R.string.msg_restore_failed_data_kept
+                                )
+                            )
                         }
                     } else {
                         _uiState.update { it.copy(isRestoring = false) }

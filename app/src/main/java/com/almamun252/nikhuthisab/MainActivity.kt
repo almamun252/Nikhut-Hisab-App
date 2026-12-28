@@ -19,6 +19,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -30,6 +31,7 @@ import com.almamun252.nikhuthisab.view.MainScreen
 import com.almamun252.nikhuthisab.worker.ReminderScheduler
 import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseAuth
+import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
     private val backupAuthListener = FirebaseAuth.AuthStateListener { auth ->
@@ -56,6 +58,9 @@ class MainActivity : AppCompatActivity() {
 
         // প্রতিদিন রাত ৮টার রিমাইন্ডার চালু করা
         ReminderScheduler.scheduleDailyReminder(this)
+
+        // আগের ভার্সনের দেনা-পাওনার রিমাইন্ডারগুলো একবার নতুন করে বসানো
+        lifecycleScope.launch { ReminderScheduler.rebuildLegacyDebtReminders(applicationContext) }
 
         // ভাষা নির্বাচনের প্রেফারেন্স ইনিশিয়ালাইজ করা
         val languagePreferences = LanguagePreferences(this)

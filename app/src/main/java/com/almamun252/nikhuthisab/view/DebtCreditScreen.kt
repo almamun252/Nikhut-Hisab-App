@@ -41,6 +41,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.almamun252.nikhuthisab.R
 import com.almamun252.nikhuthisab.data.LanguagePreferences // 🔥 এটি যুক্ত করা হয়েছে
+import com.almamun252.nikhuthisab.model.DebtSettlementText
 import com.almamun252.nikhuthisab.model.Transaction
 import com.almamun252.nikhuthisab.viewmodel.TransactionViewModel
 import java.text.SimpleDateFormat
@@ -549,17 +550,15 @@ fun DebtCreditScreen(
                         if (input != null && input > 0 && input <= remaining) {
                             // ১. মূল ধারের কার্ড আপডেট করা
                             val updatedTx = tx.copy(settledAmount = tx.settledAmount + input)
-                            viewModel.deleteTransaction(tx)
-                            viewModel.insertTransaction(updatedTx)
 
                             // ২. 🔥 ডাবল এন্ট্রি: পেমেন্ট হিস্ট্রির জন্য নতুন ট্রানজেকশন তৈরি করা
                             val isLending = tx.type == "Lending"
                             val paymentTxType = if (isLending) "Income" else "Expense"
 
                             val paymentTxTitle = if (isLending) {
-                                "${tx.title} (ধার ফেরত)"
+                                tx.title + DebtSettlementText.LENDING_SUFFIX
                             } else {
-                                "${tx.title} (ধার পরিশোধ)"
+                                tx.title + DebtSettlementText.BORROWING_SUFFIX
                             }
 
                             val paymentCategoryStr = context.getString(R.string.cat_loan) // "ধার/লোন" ক্যাটাগরি
@@ -570,9 +569,10 @@ fun DebtCreditScreen(
                                 type = paymentTxType,
                                 category = paymentCategoryStr,
                                 date = System.currentTimeMillis(),
-                                note = "আংশিক/সম্পূর্ণ ধার নিষ্পত্তি"
+                                note = DebtSettlementText.NOTE,
+                                isDebtSettlement = true // ব্যালেন্সে দুবার গোনা ঠেকাতে
                             )
-                            viewModel.insertTransaction(paymentTransaction)
+                            viewModel.recordRepayment(updatedTx, paymentTransaction)
 
                             Toast.makeText(context, context.getString(R.string.msg_added_successfully), Toast.LENGTH_SHORT).show()
                             showPaymentDialog = null

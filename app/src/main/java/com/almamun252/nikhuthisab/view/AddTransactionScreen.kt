@@ -464,19 +464,21 @@ fun AddTransactionScreen(
                         val finalTitle = title.trim()
 
                         // মূল ট্রানজেকশন (ব্যয় বা আয়)
-                        val transaction = Transaction(
-                            id = existingTransaction?.id ?: 0,
+                        // এডিটের সময় ফর্মে না থাকা ফিল্ডগুলো (যেমন isDebtSettlement) আগের মতোই থাকবে
+                        val base = existingTransaction
+                            ?: Transaction(title = "", amount = 0.0, type = type, category = "", date = selectedDateMillis)
+                        val transaction = base.copy(
                             title = finalTitle.ifEmpty { "-" },
                             amount = amountValue,
                             type = type,
                             category = category.ifEmpty { catOtherStr },
                             date = selectedDateMillis,
-                            note = note.trim().ifEmpty { null }
+                            note = note.trim().ifEmpty { null },
+                            updatedAt = System.currentTimeMillis()
                         )
 
                         if (transactionId != null && existingTransaction != null) {
-                            viewModel.deleteTransaction(existingTransaction)
-                            viewModel.insertTransaction(transaction)
+                            viewModel.updateTransaction(transaction)
                             Toast.makeText(context, context.getString(R.string.msg_updated_successfully), Toast.LENGTH_SHORT).show()
                         } else {
                             // ১. মূল খরচ বা আয় সেভ করা

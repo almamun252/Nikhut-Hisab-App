@@ -14,7 +14,7 @@ interface TransactionDao {
 
     // ১. নতুন হিসাব ডেটাবেসে সেভ করার জন্য
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertTransaction(transaction: Transaction)
+    suspend fun insertTransaction(transaction: Transaction): Long // নতুন এন্ট্রির আসল id ফেরত দেয়
 
     // ২. কোনো হিসাব আপডেট বা এডিট করার জন্য
     @Update
@@ -28,12 +28,18 @@ interface TransactionDao {
     @Query("SELECT * FROM transactions WHERE isDeleted = 0 ORDER BY date DESC")
     fun getAllTransactions(): Flow<List<Transaction>>
 
-    // ৫. বর্তমান ব্যালেন্স (Total Balance) বের করার স্মার্ট কোয়েরি
+    // ৫. বর্তমান ক্যাশ ব্যালেন্স = (আয় - ব্যয়) + ধার নেওয়া - ধার দেওয়া + ফেরত পাওয়া - শোধ করা
+    // ধার শোধের টাকা settledAmount থেকে গোনা হয়, তাই শোধের হিস্ট্রি এন্ট্রি (isDebtSettlement) বাদ
     @Query("""
-        SELECT COALESCE(
-            SUM(CASE WHEN type = 'Income' THEN amount ELSE 0.0 END) - 
-            SUM(CASE WHEN type = 'Expense' THEN amount ELSE 0.0 END), 
-        0.0) 
+        SELECT COALESCE(SUM(
+            CASE type
+                WHEN 'Income' THEN CASE WHEN isDebtSettlement = 0 THEN amount ELSE 0.0 END
+                WHEN 'Expense' THEN CASE WHEN isDebtSettlement = 0 THEN -amount ELSE 0.0 END
+                WHEN 'Borrowing' THEN amount - settledAmount
+                WHEN 'Lending' THEN settledAmount - amount
+                ELSE 0.0
+            END
+        ), 0.0)
         FROM transactions 
         WHERE isDeleted = 0
     """)
@@ -56,4 +62,11 @@ interface TransactionDao {
 
     @Query("DELETE FROM transactions")
     suspend fun clearAllTransactions()
+
+    // ধার শোধ: মূল ধার আপডেট ও হিস্ট্রি এন্ট্রি একসাথে সেভ হবে, নাহলে কোনোটাই না
+    @androidx.room.Transaction
+    suspend fun recordRepayment(updatedDebt: Transaction, payment: Transaction) {
+        updateTransaction(updatedDebt)
+        insertTransaction(payment)
+    }
 }

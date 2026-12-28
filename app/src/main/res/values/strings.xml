@@ -366,4 +366,18 @@
     <string name="notif_payment_lending">You need to collect %2$d Taka from %1$s.</string>
     <string name="notif_payment_borrowing">You need to pay %2$d Taka to %1$s.</string>
     <string name="notif_daily_channel_name">Daily accounting reminder</string>
+
+    <!-- Backup and restore safety -->
+    <string name="backup_paused_title">Backup paused to protect your data</string>
+    <string name="backup_paused_desc">Your Google Drive backup does not match this phone. Open Profile and choose Restore Data to bring it back, or Backup Now to replace it.</string>
+    <string name="msg_nothing_to_back_up">There are no records on this phone to back up.</string>
+    <string name="msg_backup_is_empty">The backup is empty. Your data on this phone was not changed.</string>
+    <string name="msg_restore_failed_data_kept">Restore failed. Your data on this phone was not changed.</string>
+    <string name="restore_confirm_title">Restore from Google Drive?</string>
+    <string name="restore_confirm_desc">All records on this phone will be replaced by the backup. Records that are not in the backup will be deleted.</string>
+    <string name="btn_replace_with_backup">Restore</string>
+    <string name="backup_conflict_title">Replace the old backup?</string>
+    <string name="backup_conflict_desc">Google Drive has a different backup with %1$d records. This phone has %2$d. If you continue, the old backup will be lost. To get the old records back, cancel and choose Restore Data.</string>
+    <string name="backup_conflict_unreadable_desc">The backup in Google Drive could not be read. If you continue, it will be replaced by the data on this phone.</string>
+    <string name="btn_replace_old_backup">Replace backup</string>
 </resources>

@@ -54,15 +54,10 @@ class GoogleDriveHelper(private val context: Context) {
 
     suspend fun uploadBackupOrThrow(driveService: Drive, jsonData: String) {
         withContext(Dispatchers.IO) {
-            val fileList = driveService.files().list()
-                .setQ("name='nikhut_hisab_backup.json' and trashed=false")
-                .setSpaces("appDataFolder")
-                .setFields("files(id)")
-                .execute()
             val content = ByteArrayContent.fromString("application/json", jsonData)
-            val existing = fileList.files.firstOrNull()
-            if (existing != null) {
-                driveService.files().update(existing.id, null, content).execute()
+            val existingId = findBackupFileId(driveService)
+            if (existingId != null) {
+                driveService.files().update(existingId, null, content).execute()
             } else {
                 val metadata = File().apply {
                     name = "nikhut_hisab_backup.json"
@@ -73,28 +68,25 @@ class GoogleDriveHelper(private val context: Context) {
         }
     }
 
-    // গুগল ড্রাইভ থেকে JSON ডাটা ডাউনলোড করার ফাংশন
-    suspend fun downloadBackup(driveService: Drive): String? {
-        return withContext(Dispatchers.IO) {
-            try {
-                // 🔥 আপডেট: query থেকে spaces অংশটুকু বাদ দেওয়া হয়েছে
-                val query = "name='nikhut_hisab_backup.json'"
-                val fileList = driveService.files().list().setQ(query).setSpaces("appDataFolder").execute()
+    // Upload and download must agree on the file, so both look it up here.
+    private fun findBackupFileId(driveService: Drive): String? =
+        driveService.files().list()
+            .setQ("name='nikhut_hisab_backup.json' and trashed=false")
+            .setSpaces("appDataFolder")
+            .setOrderBy("modifiedTime desc")
+            .setFields("files(id)")
+            .execute()
+            .files.firstOrNull()?.id
 
-                if (fileList.files.isNotEmpty()) {
-                    val fileId = fileList.files[0].id
-                    val outputStream = ByteArrayOutputStream()
-
-                    // ফাইল ডাউনলোড করে String-এ কনভার্ট করা হচ্ছে
-                    driveService.files().get(fileId).executeMediaAndDownloadTo(outputStream)
-                    outputStream.toString("UTF-8")
-                } else {
-                    null // কোনো ব্যাকআপ ফাইল পাওয়া যায়নি
-                }
-            } catch (e: Exception) {
-                e.printStackTrace()
-                null
-            }
+    /**
+     * Returns the stored backup, or null when the account has none. Network and Drive errors are
+     * thrown, so that a failed download is never mistaken for a missing backup.
+     */
+    suspend fun downloadBackupOrThrow(driveService: Drive): String? = withContext(Dispatchers.IO) {
+        findBackupFileId(driveService)?.let { fileId ->
+            val outputStream = ByteArrayOutputStream()
+            driveService.files().get(fileId).executeMediaAndDownloadTo(outputStream)
+            outputStream.toString("UTF-8")
         }
     }
 

@@ -131,8 +131,8 @@ fun HomeScreen(navController: NavController, viewModel: TransactionViewModel = v
     val globalBorrowingSettled = allTransactions.filter { it.type == "Borrowing" }.map { it.settledAmount }.sum().toFloat()
     val globalLendingSettled = allTransactions.filter { it.type == "Lending" }.map { it.settledAmount }.sum().toFloat()
 
-    // বর্তমান ক্যাশ ব্যালেন্স (ডাটাবেস ব্যালেন্স + ঋণ থেকে পাওয়া ক্যাশ - ধার দেওয়া ক্যাশ)
-    val balance = dbBalance.toFloat() + (globalBorrowing + globalLendingSettled) - (globalLending + globalBorrowingSettled)
+    // বর্তমান ক্যাশ ব্যালেন্স (আয়-ব্যয় ও দেনা-পাওনা মিলিয়ে ডাটাবেস থেকেই আসে)
+    val balance = dbBalance.toFloat()
 
     // রিয়েল-টাইম পাওনা এবং দেনা
     val realReceivable = globalLending - globalLendingSettled

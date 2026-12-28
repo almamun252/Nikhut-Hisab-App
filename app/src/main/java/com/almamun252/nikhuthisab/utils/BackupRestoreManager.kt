@@ -1,71 +1,72 @@
 package com.almamun252.nikhuthisab.utils
 
 import android.content.Context
+import androidx.room.withTransaction
 import com.almamun252.nikhuthisab.data.AppDatabase
 import com.almamun252.nikhuthisab.model.BackupData
+import com.almamun252.nikhuthisab.model.withLegacySettlementFlag
+import com.almamun252.nikhuthisab.worker.ReminderScheduler
 import com.google.gson.Gson
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 
-class BackupRestoreManager(context: Context) {
+enum class RestoreResult { SUCCESS, EMPTY_BACKUP, FAILED }
+
+class BackupRestoreManager(private val context: Context) {
 
     private val database = AppDatabase.getDatabase(context)
     private val gson = Gson()
 
-    // ১. ডাটাবেসের সকল ডাটা রিড করে একটি JSON স্ট্রিং তৈরি করার ফাংশন
-    suspend fun createBackupJson(): String {
-        return withContext(Dispatchers.IO) {
-            // Flow থেকে ডেটা নেওয়ার জন্য .first() ব্যবহার করা হয়েছে
-            val allTransactions = database.transactionDao().getAllTransactions().first()
-            val allBudgets = database.budgetDao().getAllBudgets().first()
-            val allRough = database.roughDao().getAllRough().first()
-            val allShopping = database.shoppingDao().getAllItems().first()
-
-            val backupData = BackupData(
-                transactions = allTransactions,
-                budgets = allBudgets,
-                roughTransactions = allRough,
-                shoppingItems = allShopping,
+    // ১. ডাটাবেসের সকল ডাটা রিড করার ফাংশন
+    suspend fun createBackup(): BackupData = withContext(Dispatchers.IO) {
+        database.withTransaction {
+            // Flow থেকে ডেটা নেওয়ার জন্য .first() ব্যবহার করা হয়েছে
+            BackupData(
+                transactions = database.transactionDao().getAllTransactions().first(),
+                budgets = database.budgetDao().getAllBudgets().first(),
+                roughTransactions = database.roughDao().getAllRough().first(),
+                shoppingItems = database.shoppingDao().getAllItems().first(),
                 backupTimestamp = System.currentTimeMillis()
             )
-
-            // অবজেক্টকে JSON-এ রূপান্তর করা
-            gson.toJson(backupData)
         }
     }
 
-    // ২. গুগল ড্রাইভ থেকে পাওয়া JSON স্ট্রিং ডাটাবেসে রিস্টোর করার ফাংশন
-    suspend fun restoreFromJson(jsonString: String): Boolean {
-        return withContext(Dispatchers.IO) {
-            try {
-                val backupData = gson.fromJson(jsonString, BackupData::class.java)
+    suspend fun toJson(backup: BackupData): String = withContext(Dispatchers.Default) { gson.toJson(backup) }
 
-                // runInTransaction ব্যবহার করা হয়েছে যেন সব কাজ একসাথে সফলভাবে সম্পন্ন হয়
-                database.runInTransaction {
-                    // কাস্টম কোড ব্লক রান করানোর জন্য কোルーটিন স্কোপ ব্লকিং ট্রিকস ব্যবহার করা যেতে পারে,
-                    // অথবা রান-ইন-ট্রানজেকশনের ভেতরে সরাসরি সাসপেন্ড ফাংশন কল করতে সমস্যা হলে ডাও-এর নন-সাসপেন্ড ডিলিট মেথড লাগে।
-                    // তবে সহজে হ্যান্ডেল করার জন্য আমরা ড্রাইভার থ্রেডেই রান করব।
-
-                    // কন্টেন্ট ব্লক রান করানোর আগে ট্রানজেকশন সেফটি নিশ্চিত করা হচ্ছে
-                    database.query("DELETE FROM transactions", null)
-                    database.query("DELETE FROM budgets", null)
-                    database.query("DELETE FROM rough_transactions", null)
-                    database.query("DELETE FROM shopping_list", null)
-                }
-
-                // ডিলিট হওয়ার পর নতুন ডাটাগুলো ডাটাবেসে ইনসার্ট করা হচ্ছে
-                // যেহেতু এগুলো সাসপেন্ড ফাংশন, তাই ট্রানজেকশনের বাইরে নরমাল থ্রেডে দ্রুত লুপ চালানো সেফ
-                backupData.transactions.forEach { database.transactionDao().insertTransaction(it) }
-                backupData.budgets.forEach { database.budgetDao().insertBudget(it) }
-                backupData.roughTransactions.forEach { database.roughDao().insertRough(it) }
-                backupData.shoppingItems.forEach { database.shoppingDao().insertItem(it) }
-
-                true
-            } catch (e: Exception) {
-                e.printStackTrace()
-                false
+    // ২. গুগল ড্রাইভ থেকে পাওয়া JSON দিয়ে ফোনের সব ডাটা প্রতিস্থাপন করার ফাংশন
+    suspend fun restoreFromJson(jsonString: String): RestoreResult = withContext(Dispatchers.IO) {
+        try {
+            val backup = gson.fromJson(jsonString, BackupData::class.java)
+            // খালি ব্যাকআপ দিয়ে ফোনের ডাটা মুছে ফেলা যাবে না
+            if (backup == null || backup.recordCount() == 0) {
+                return@withContext RestoreResult.EMPTY_BACKUP
             }
+
+            // মুছে ফেলা ও নতুন করে সেভ করা একটাই ট্রানজেকশন: মাঝপথে সমস্যা হলে আগের ডাটাই থেকে যাবে
+            database.withTransaction {
+                database.transactionDao().clearAllTransactions()
+                database.budgetDao().clearAllBudgets()
+                database.roughDao().clearAllRough()
+                database.shoppingDao().clearAll()
+
+                backup.transactions.forEach {
+                    database.transactionDao().insertTransaction(it.withLegacySettlementFlag())
+                }
+                backup.budgets.forEach { database.budgetDao().insertBudget(it) }
+                backup.roughTransactions.forEach { database.roughDao().insertRough(it) }
+                backup.shoppingItems.forEach { database.shoppingDao().insertItem(it) }
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            e.printStackTrace()
+            return@withContext RestoreResult.FAILED
         }
+
+        // আগের ডাটার রিমাইন্ডার বাদ দিয়ে রিস্টোর করা দেনা-পাওনার রিমাইন্ডার বসানো
+        ReminderScheduler.rebuildDebtReminders(context)
+        RestoreResult.SUCCESS
     }
 }
