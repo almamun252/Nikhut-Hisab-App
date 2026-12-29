@@ -31,7 +31,10 @@ data class Transaction(
     // --- অ্যাকাউন্ট (ক্যাশ, বিকাশ, ব্যাংক, আলাদা ব্যবসা) ---
     val accountId: Int = Account.DEFAULT_ID, // টাকা যেখানে এসেছে বা যেখান থেকে গেছে
     val toAccountId: Int? = null,            // শুধু "Transfer": টাকা যে অ্যাকাউন্টে গেছে
-    val debtId: Int? = null                  // শোধের এন্ট্রি হলে কোন ধারের
+    val debtId: Int? = null,                 // শোধের এন্ট্রি হলে কোন ধারের
+
+    // টাকার ঘরে যেভাবে হিসাব লেখা হয়েছিল, যেমন "170+70+50"। শুধু সংখ্যা লিখলে null
+    val amountExpression: String? = null
 )
 
 /** Text that versions 4.2.0 and 4.2.1 wrote on repayment entries before [Transaction.isDebtSettlement] existed. */

@@ -27,6 +27,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.almamun252.nikhuthisab.R
+import com.almamun252.nikhuthisab.utils.AmountExpression
 import com.almamun252.nikhuthisab.model.Account
 import com.almamun252.nikhuthisab.model.AccountsState
 import com.almamun252.nikhuthisab.model.Transaction
@@ -224,32 +225,33 @@ fun TransferDialog(
                     if (it == from) from = to
                     to = it
                 }
-                OutlinedTextField(
+                AmountField(
                     value = amount,
                     onValueChange = { amount = it; error = null },
-                    label = { Text(stringResource(R.string.hint_how_much)) },
-                    leadingIcon = { Text(currency, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 12.dp)) },
-                    isError = error != null,
-                    supportingText = { Text(stringResource(error ?: R.string.transfer_note)) },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    singleLine = true,
-                    shape = RoundedCornerShape(14.dp),
-                    modifier = Modifier.fillMaxWidth()
+                    label = stringResource(R.string.hint_how_much),
+                    currency = currency,
+                    themeColor = MaterialTheme.colorScheme.primary,
+                    labelBackgroundColor = AlertDialogDefaults.containerColor
+                )
+                Text(
+                    stringResource(error ?: R.string.transfer_note), fontSize = 12.sp,
+                    color = if (error != null) AppTheme.colors.danger else AppTheme.colors.textSecondary
                 )
             }
         },
         confirmButton = {
             TextButton(onClick = {
-                val value = amount.trim().toDoubleOrNull()
+                val value = AmountExpression.valueOf(amount)
                 val fromAccount = state.find(from)
                 val toAccount = state.find(to)
-                if (value == null || !value.isFinite() || value <= 0) {
+                if (value == null || value <= 0) {
                     error = R.string.msg_enter_valid_amount
                 } else if (from != to && fromAccount != null && toAccount != null) {
                     onTransfer(
                         Transaction(
                             title = "${fromAccount.displayName(context)} → ${toAccount.displayName(context)}",
                             amount = value,
+                            amountExpression = AmountExpression.toStore(amount),
                             type = "Transfer",
                             category = context.getString(R.string.transfer_title),
                             date = System.currentTimeMillis(),

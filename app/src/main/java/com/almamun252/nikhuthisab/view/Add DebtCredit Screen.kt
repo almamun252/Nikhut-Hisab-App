@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.almamun252.nikhuthisab.R
+import com.almamun252.nikhuthisab.utils.AmountExpression
 import com.almamun252.nikhuthisab.ui.theme.AppTheme
 import com.almamun252.nikhuthisab.ui.theme.DarkTint
 import com.almamun252.nikhuthisab.ui.theme.themed
@@ -105,7 +106,7 @@ fun AddDebtCreditScreen(
 
     LaunchedEffect(existingTransaction) {
         existingTransaction?.let {
-            amount = if (it.amount % 1.0 == 0.0) it.amount.toInt().toString() else it.amount.toString()
+            amount = AmountExpression.forEditing(it.amount, it.amountExpression)
             title = it.title
             selectedDateMillis = it.date
             dueDateMillis = it.dueDate
@@ -144,10 +145,12 @@ fun AddDebtCreditScreen(
                 }
 
                 // --- Amount Input Field ---
-                DebtCreditFloatingTextField(
+                AmountField(
                     value = amount,
                     onValueChange = { amount = it },
                     label = stringResource(R.string.label_amount_required),
+                    currency = selectedCurrency,
+                    large = true,
                     leadingIcon = {
                         Box(
                             modifier = Modifier.padding(start = 12.dp).size(36.dp).clip(CircleShape).background(lightThemeColor),
@@ -157,9 +160,6 @@ fun AddDebtCreditScreen(
                             Text(selectedCurrency, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = themeColor)
                         }
                     },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    textStyle = TextStyle(fontSize = 32.sp, fontWeight = FontWeight.ExtraBold, color = themeColor),
-                    shape = RoundedCornerShape(20.dp),
                     themeColor = themeColor,
                     labelBackgroundColor = screenBackgroundColor
                 )
@@ -257,7 +257,7 @@ fun AddDebtCreditScreen(
                 // --- Save Button ---
                 Button(
                     onClick = {
-                        val amountValue = amount.toDoubleOrNull()
+                        val amountValue = AmountExpression.valueOf(amount)
                         val finalTitle = title.trim()
 
                         if (amountValue == null || amountValue <= 0) {
@@ -273,6 +273,7 @@ fun AddDebtCreditScreen(
                             id = existingTransaction?.id ?: 0,
                             title = finalTitle,
                             amount = amountValue,
+                            amountExpression = AmountExpression.toStore(amount),
                             type = type, // Lending or Borrowing
                             category = if (isLending) context.getString(R.string.cat_lent) else context.getString(R.string.cat_borrowed),
                             date = selectedDateMillis,

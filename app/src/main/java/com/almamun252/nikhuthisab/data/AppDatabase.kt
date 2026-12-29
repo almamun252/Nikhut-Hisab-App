@@ -14,8 +14,8 @@ import com.almamun252.nikhuthisab.model.RoughTransaction
 import com.almamun252.nikhuthisab.model.ShoppingItem
 import com.almamun252.nikhuthisab.model.Transaction
 
-// ভার্সন 9 করা হলো
-@Database(entities = [Transaction::class, Budget::class, RoughTransaction::class, ShoppingItem::class, Account::class, CustomCategory::class], version = 9, exportSchema = false)
+// ভার্সন 10 করা হলো
+@Database(entities = [Transaction::class, Budget::class, RoughTransaction::class, ShoppingItem::class, Account::class, CustomCategory::class], version = 10, exportSchema = false)
 abstract class AppDatabase : RoomDatabase() {
 
     abstract fun transactionDao(): TransactionDao
@@ -165,6 +165,15 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        // মাইগ্রেশন (৯ থেকে ১০) - টাকার ঘরে লেখা হিসাব, এডিটের সময় সেভাবেই দেখানোর জন্য
+        val MIGRATION_9_10 = object : Migration(9, 10) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                for (table in listOf("transactions", "rough_transactions", "shopping_list")) {
+                    database.execSQL("ALTER TABLE $table ADD COLUMN amountExpression TEXT")
+                }
+            }
+        }
+
         // নতুন ইনস্টলে "ক্যাশ" অ্যাকাউন্ট তৈরি করা
         val CREATE_DEFAULT_ACCOUNT = object : Callback() {
             override fun onCreate(db: SupportSQLiteDatabase) = db.execSQL(Account.INSERT_DEFAULT_SQL)
@@ -178,8 +187,8 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "nikhut_hisab_database"
                 )
-                    // এখানে নতুন MIGRATION_8_9 যুক্ত করা হলো
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9)
+                    // এখানে নতুন MIGRATION_9_10 যুক্ত করা হলো
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10)
                     .addCallback(CREATE_DEFAULT_ACCOUNT)
                     .build()
                 INSTANCE = instance

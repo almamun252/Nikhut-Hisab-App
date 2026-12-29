@@ -1035,6 +1035,9 @@ internal fun AllTransactionDetailsSheet(
             AllTxDetailRow(icon = Icons.Rounded.CalendarToday, label = stringResource(R.string.label_date_only), value = dateString, iconTint = themeColor)
             AllTxDetailRow(icon = Icons.Rounded.Schedule, label = stringResource(R.string.label_time_only), value = timeString, iconTint = themeColor)
 
+            transaction.amountExpression?.let {
+                AllTxDetailRow(icon = Icons.Rounded.Calculate, label = stringResource(R.string.amount_calculation), value = it, iconTint = themeColor)
+            }
             if (accountName != null) {
                 AllTxDetailRow(icon = Icons.Rounded.AccountBalanceWallet, label = stringResource(R.string.account_label), value = accountName, iconTint = themeColor)
             }

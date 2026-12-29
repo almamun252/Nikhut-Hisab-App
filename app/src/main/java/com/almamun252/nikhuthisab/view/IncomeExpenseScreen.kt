@@ -495,6 +495,9 @@ fun IncomeExpenseScreen(
                         IncomeExpenseDetailRow(icon = Icons.Rounded.Category, label = stringResource(R.string.label_category), value = tx.category, color = themeColor)
                         IncomeExpenseDetailRow(icon = Icons.Rounded.CalendarToday, label = stringResource(R.string.label_date_time), value = sdf.format(Date(tx.date)), color = AppTheme.colors.textMuted)
 
+                        tx.amountExpression?.let {
+                            IncomeExpenseDetailRow(icon = Icons.Rounded.Calculate, label = stringResource(R.string.amount_calculation), value = it, color = AppTheme.colors.textMuted)
+                        }
                         accounts.labelFor(tx)?.let {
                             IncomeExpenseDetailRow(icon = Icons.Rounded.AccountBalanceWallet, label = stringResource(R.string.account_label), value = it, color = AppTheme.colors.textMuted)
                         }

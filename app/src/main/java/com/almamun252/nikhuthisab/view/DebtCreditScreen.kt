@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.almamun252.nikhuthisab.R
+import com.almamun252.nikhuthisab.utils.AmountExpression
 import com.almamun252.nikhuthisab.model.AccountFilter
 import com.almamun252.nikhuthisab.ui.theme.AppTheme
 import com.almamun252.nikhuthisab.ui.theme.DarkTint
@@ -439,6 +440,9 @@ fun DebtCreditScreen(
                         val isOverdue = tx.dueDate < System.currentTimeMillis() && !isSettled
                         DetailRow(icon = Icons.Rounded.EventBusy, label = stringResource(R.string.label_deadline), value = dueSdf.format(Date(tx.dueDate)), color = if (isOverdue) AppTheme.colors.danger else AppTheme.colors.textMuted)
                     }
+                    tx.amountExpression?.let {
+                        DetailRow(icon = Icons.Rounded.Calculate, label = stringResource(R.string.amount_calculation), value = it, color = AppTheme.colors.textMuted)
+                    }
                     accounts.labelFor(tx)?.let {
                         DetailRow(icon = Icons.Rounded.AccountBalanceWallet, label = stringResource(R.string.account_label), value = it, color = AppTheme.colors.textMuted)
                     }
@@ -547,17 +551,12 @@ fun DebtCreditScreen(
             text = {
                 Column {
                     Text(stringResource(R.string.label_remaining_amount_with_value, remaining.toInt()), fontSize = 14.sp, color = AppTheme.colors.textSecondary, modifier = Modifier.padding(bottom = 16.dp))
-                    OutlinedTextField(
+                    AmountField(
                         value = paymentAmountInput,
                         onValueChange = { paymentAmountInput = it },
-                        label = { Text(stringResource(R.string.hint_how_much)) },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(14.dp),
-                        singleLine = true,
-                        // 🔥 ডাইনামিক কারেন্সি
-                        leadingIcon = { Text(selectedCurrency, fontWeight = FontWeight.Bold, color = themeColor, modifier = Modifier.padding(start = 12.dp)) },
-                        colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = themeColor, unfocusedBorderColor = AppTheme.colors.border)
+                        label = stringResource(R.string.hint_how_much),
+                        currency = selectedCurrency,
+                        themeColor = themeColor
                     )
                     AccountPicker(
                         state = accounts,
@@ -572,7 +571,7 @@ fun DebtCreditScreen(
             confirmButton = {
                 Button(
                     onClick = {
-                        val input = paymentAmountInput.toDoubleOrNull()
+                        val input = AmountExpression.valueOf(paymentAmountInput)
                         if (input != null && input > 0 && input <= remaining) {
                             // ১. মূল ধারের কার্ড আপডেট করা
                             val updatedTx = tx.copy(settledAmount = tx.settledAmount + input)
@@ -592,6 +591,7 @@ fun DebtCreditScreen(
                             val paymentTransaction = Transaction(
                                 title = paymentTxTitle,
                                 amount = input,
+                                amountExpression = AmountExpression.toStore(paymentAmountInput),
                                 type = paymentTxType,
                                 category = paymentCategoryStr,
                                 date = System.currentTimeMillis(),

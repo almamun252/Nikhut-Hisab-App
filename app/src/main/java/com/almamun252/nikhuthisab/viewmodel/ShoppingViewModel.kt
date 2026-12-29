@@ -29,7 +29,7 @@ class ShoppingViewModel(application: Application) : AndroidViewModel(application
     }
 
     // 🔥 সেই কিলার ফিচার: আইটেম মার্জ (Merge) করা
-    fun mergeItems(itemsToMerge: List<ShoppingItem>, newTitle: String, totalActualPrice: Double) = viewModelScope.launch {
+    fun mergeItems(itemsToMerge: List<ShoppingItem>, newTitle: String, totalActualPrice: Double, amountExpression: String?) = viewModelScope.launch {
         // ১. নোট তৈরি: আইটেমের নামগুলো কমা দিয়ে যুক্ত করা
         val generatedNote = itemsToMerge.joinToString(", ") { it.name }
 
@@ -38,6 +38,7 @@ class ShoppingViewModel(application: Application) : AndroidViewModel(application
             name = newTitle,
             estimatedPrice = 0.0,
             actualPrice = totalActualPrice,
+            amountExpression = amountExpression,
             note = generatedNote,
             isPurchased = true, // মার্জ করার মানেই হলো কেনা হয়ে গেছে
             isMovedToMain = false,
@@ -58,6 +59,7 @@ class ShoppingViewModel(application: Application) : AndroidViewModel(application
         val mainExpense = Transaction(
             title = finalTitle,
             amount = item.actualPrice,
+            amountExpression = item.amountExpression,
             category = category,
             type = "Expense",
             accountId = accountId,

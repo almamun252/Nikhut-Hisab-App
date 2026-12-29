@@ -462,4 +462,10 @@
     <string name="category_rename">নাম বদলান</string>
     <string name="category_delete_title">\"%1$s\" ডিলিট করবেন?</string>
     <string name="category_delete_note">বাছার তালিকা থেকে সরে যাবে। আগের লেনদেন ও বাজেটে নামটা থাকবে, কোনো হিসাব মুছবে না।</string>
+
+    <!-- Calculations in the amount field -->
+    <string name="amount_calculation">হিসাব</string>
+    <string name="amount_divide_by_zero">শূন্য দিয়ে ভাগ করা যায় না</string>
+    <string name="amount_invalid">হিসাবটা ঠিকমতো লেখা হয়নি</string>
+    <string name="amount_not_positive">টাকা শূন্যের বেশি হতে হবে</string>
 </resources>

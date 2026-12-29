@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.almamun252.nikhuthisab.R
+import com.almamun252.nikhuthisab.utils.AmountExpression
 import com.almamun252.nikhuthisab.ui.theme.AppTheme
 import com.almamun252.nikhuthisab.ui.theme.DarkTint
 import com.almamun252.nikhuthisab.ui.theme.themed
@@ -277,13 +278,11 @@ fun RoughKhataScreen(
                             labelBackgroundColor = AppTheme.colors.card
                         )
 
-                        RoughKhataFloatingTextField(
+                        AmountField(
                             value = inputAmount,
                             onValueChange = { inputAmount = it },
                             label = stringResource(R.string.label_amount_only),
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                            // 🔥 ডাইনামিক কারেন্সি
-                            leadingIcon = { Text(selectedCurrency, fontWeight = FontWeight.Bold, color = themeColor, modifier = Modifier.padding(start = 12.dp)) },
+                            currency = selectedCurrency,
                             themeColor = themeColor,
                             labelBackgroundColor = AppTheme.colors.card
                         )
@@ -300,12 +299,13 @@ fun RoughKhataScreen(
                 confirmButton = {
                     Button(
                         onClick = {
-                            val amount = inputAmount.toDoubleOrNull()
+                            val amount = AmountExpression.valueOf(inputAmount)
                             if (amount != null && amount > 0 && inputTitle.isNotBlank()) {
                                 roughViewModel.insertRough(
                                     RoughTransaction(
                                         title = inputTitle.trim(),
                                         amount = amount,
+                                        amountExpression = AmountExpression.toStore(inputAmount),
                                         category = selectedCategory.ifEmpty { catOtherStr },
                                         note = inputNote.trim(),
                                         date = System.currentTimeMillis()
@@ -440,6 +440,10 @@ fun RoughTransactionCard(
                         }
 
                         // নোট থাকলে দেখাবে
+                        transaction.amountExpression?.let {
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(it, fontSize = 12.sp, color = AppTheme.colors.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        }
                         if (transaction.note.isNotBlank()) {
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(

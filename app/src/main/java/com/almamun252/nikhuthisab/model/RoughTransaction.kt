@@ -11,5 +11,6 @@ data class RoughTransaction(
     val category: String, // নতুন যোগ করা হলো
     val note: String,     // নতুন যোগ করা হলো
     val date: Long,
-    val isMovedToMain: Int = 0
+    val isMovedToMain: Int = 0,
+    val amountExpression: String? = null // যেভাবে হিসাব লেখা হয়েছিল, যেমন "170+70+50"
 )

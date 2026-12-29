@@ -12,5 +12,6 @@ data class ShoppingItem(
     val note: String = "",            // মার্জ করার পর এখানে বিস্তারিত আইটেমের নামগুলো থাকবে
     val isPurchased: Boolean = false, // কেনা হয়েছে কিনা (চেক-বক্সে টিক দিলে true হবে)
     val isMovedToMain: Boolean = false, // মূল হিসাবে পাঠানো হয়েছে কিনা
-    val dateAdded: Long
+    val dateAdded: Long,
+    val amountExpression: String? = null // আসল দাম যেভাবে হিসাব করে লেখা হয়েছিল
 )

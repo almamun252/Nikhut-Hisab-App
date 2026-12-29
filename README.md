@@ -9,6 +9,7 @@ Records are stored locally using Room. Google sign-in is optional for everyday u
 - **Dashboard:** Balance summaries, date filters, charts, recent transactions, and shortcuts.
 - **Income and expenses:** Add, edit, delete, search, categorize, and filter records.
 - **Debt and credit:** Track lending, borrowing, repayments, remaining amounts, and deadlines.
+- **Calculator in the amount field:** Type `170+70+50` or `(120+20)×3−50`; the total is saved and the calculation comes back when editing.
 - **Accounts:** Keep cash, bKash, bank, and side businesses separate, move money between them, and choose in Profile which ones make up the main balance.
 - **Custom categories:** Create, rename, and remove your own income and expense categories.
 - **Monthly budgets:** Set category budgets and compare actual spending against limits.
@@ -38,7 +39,7 @@ Background work uses WorkManager. Battery management and network availability ma
 
 ## Database
 
-`AppDatabase` uses schema version **9**, with migrations from version 1 through version 9.
+`AppDatabase` uses schema version **10**, with migrations from version 1 through version 10.
 
 | Table | Purpose |
 | --- | --- |

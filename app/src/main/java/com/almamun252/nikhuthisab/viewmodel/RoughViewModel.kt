@@ -34,6 +34,7 @@ class RoughViewModel(application: Application) : AndroidViewModel(application) {
         val mainExpense = Transaction(
             title = rough.title,
             amount = rough.amount,
+            amountExpression = rough.amountExpression,
             category = categoryName?.ifEmpty { catOtherStr } ?: catOtherStr, // রাফ খাতার ক্যাটাগরি থাকলে সেটি বসবে, না থাকলে ডিফল্ট
             type = "Expense",
             date = System.currentTimeMillis(),

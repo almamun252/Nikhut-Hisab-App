@@ -448,4 +448,10 @@
     <string name="category_rename">Rename</string>
     <string name="category_delete_title">Delete \"%1$s\"?</string>
     <string name="category_delete_note">It is removed from the list you choose from. Earlier records and budgets keep the name, and nothing else is deleted.</string>
+
+    <!-- Calculations in the amount field -->
+    <string name="amount_calculation">Calculation</string>
+    <string name="amount_divide_by_zero">Cannot divide by zero</string>
+    <string name="amount_invalid">This calculation is not written correctly</string>
+    <string name="amount_not_positive">The amount must be more than zero</string>
 </resources>

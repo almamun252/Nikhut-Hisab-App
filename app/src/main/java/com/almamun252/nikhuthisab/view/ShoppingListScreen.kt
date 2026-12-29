@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.almamun252.nikhuthisab.R
+import com.almamun252.nikhuthisab.utils.AmountExpression
 import com.almamun252.nikhuthisab.ui.theme.AppTheme
 import com.almamun252.nikhuthisab.ui.theme.DarkTint
 import com.almamun252.nikhuthisab.ui.theme.themed
@@ -295,7 +296,7 @@ fun ShoppingListScreen(
                             onCheckClick = {
                                 if (!isMultiSelectMode) {
                                     if (item.isPurchased) {
-                                        shoppingViewModel.updateItem(item.copy(isPurchased = false, actualPrice = 0.0))
+                                        shoppingViewModel.updateItem(item.copy(isPurchased = false, actualPrice = 0.0, amountExpression = null))
                                     } else {
                                         purchaseItem = item
                                         actualPriceInput = if (item.estimatedPrice > 0) item.estimatedPrice.toInt().toString() else ""
@@ -369,13 +370,12 @@ fun ShoppingListScreen(
                 shape = RoundedCornerShape(24.dp),
                 title = { Text(stringResource(R.string.title_enter_actual_price), fontWeight = FontWeight.ExtraBold) },
                 text = {
-                    AlwaysFloatingOutlinedTextField(
+                    AmountField(
                         value = actualPriceInput,
                         onValueChange = { actualPriceInput = it },
                         label = stringResource(R.string.hint_actual_price_of_item, purchaseItem?.name ?: ""),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        // 🔥 ডাইনামিক কারেন্সি
-                        leadingIcon = { Text(selectedCurrency, fontWeight = FontWeight.Bold, color = themeColor) },
+                        currency = selectedCurrency,
+                        allowZero = true,
                         themeColor = themeColor,
                         modifier = Modifier.padding(top = 8.dp)
                     )
@@ -383,9 +383,10 @@ fun ShoppingListScreen(
                 confirmButton = {
                     Button(
                         onClick = {
-                            val price = actualPriceInput.toDoubleOrNull() ?: 0.0
-                            if (price >= 0) {
-                                shoppingViewModel.updateItem(purchaseItem!!.copy(isPurchased = true, actualPrice = price))
+                            // ফাঁকা রাখলে দাম 0; ভুল হিসাব হলে কারণটা ঘরের নিচেই লেখা থাকে
+                            val price = if (actualPriceInput.isBlank()) 0.0 else AmountExpression.valueOf(actualPriceInput)
+                            if (price != null && price >= 0) {
+                                shoppingViewModel.updateItem(purchaseItem!!.copy(isPurchased = true, actualPrice = price, amountExpression = AmountExpression.toStore(actualPriceInput)))
                                 purchaseItem = null
                             }
                         },
@@ -425,13 +426,12 @@ fun ShoppingListScreen(
                             label = stringResource(R.string.hint_new_name_merge),
                             themeColor = themeColor
                         )
-                        AlwaysFloatingOutlinedTextField(
+                        AmountField(
                             value = mergeTotalActualPriceInput,
                             onValueChange = { mergeTotalActualPriceInput = it },
                             label = stringResource(R.string.hint_total_actual_price),
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                            // 🔥 ডাইনামিক কারেন্সি
-                            leadingIcon = { Text(selectedCurrency, fontWeight = FontWeight.Bold, color = themeColor) },
+                            currency = selectedCurrency,
+                            allowZero = true,
                             themeColor = themeColor
                         )
                     }
@@ -439,10 +439,10 @@ fun ShoppingListScreen(
                 confirmButton = {
                     Button(
                         onClick = {
-                            val price = mergeTotalActualPriceInput.toDoubleOrNull()
+                            val price = AmountExpression.valueOf(mergeTotalActualPriceInput)
                             if (mergeTitleInput.isNotBlank() && price != null && price >= 0) {
                                 val itemsToMerge = shoppingItems.filter { selectedItemIds.contains(it.id) }
-                                shoppingViewModel.mergeItems(itemsToMerge, mergeTitleInput.trim(), price)
+                                shoppingViewModel.mergeItems(itemsToMerge, mergeTitleInput.trim(), price, AmountExpression.toStore(mergeTotalActualPriceInput))
                                 selectedItemIds = emptySet()
                                 showMergeDialog = false
                             }

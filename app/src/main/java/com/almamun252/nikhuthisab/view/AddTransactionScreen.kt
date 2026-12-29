@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.almamun252.nikhuthisab.R
+import com.almamun252.nikhuthisab.utils.AmountExpression
 import com.almamun252.nikhuthisab.ui.theme.AppTheme
 import com.almamun252.nikhuthisab.ui.theme.DarkTint
 import com.almamun252.nikhuthisab.ui.theme.themed
@@ -128,7 +129,7 @@ fun AddTransactionScreen(
 
     LaunchedEffect(existingTransaction) {
         existingTransaction?.let {
-            amount = if (it.amount % 1.0 == 0.0) it.amount.toInt().toString() else it.amount.toString()
+            amount = AmountExpression.forEditing(it.amount, it.amountExpression)
             title = if (it.title == "-") "" else it.title
             category = if (it.category == catOtherStr || it.category == "অন্যান্য") "" else it.category
             selectedDateMillis = it.date
@@ -220,10 +221,12 @@ fun AddTransactionScreen(
                 }
 
                 // --- Amount Input Field ---
-                AlwaysFloatingOutlinedTextField(
+                AmountField(
                     value = amount,
                     onValueChange = { amount = it },
                     label = stringResource(R.string.label_amount_required),
+                    currency = selectedCurrency,
+                    large = true,
                     leadingIcon = {
                         Box(
                             modifier = Modifier
@@ -237,9 +240,6 @@ fun AddTransactionScreen(
                             Text(selectedCurrency, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = themeColor)
                         }
                     },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    textStyle = TextStyle(fontSize = 32.sp, fontWeight = FontWeight.ExtraBold, color = themeColor),
-                    shape = RoundedCornerShape(20.dp),
                     themeColor = themeColor,
                     labelBackgroundColor = screenBackgroundColor // ব্যাকগ্রাউন্ড ম্যাচ করানো হলো
                 )
@@ -469,7 +469,7 @@ fun AddTransactionScreen(
                 // --- Save / Update Button ---
                 Button(
                     onClick = {
-                        val amountValue = amount.toDoubleOrNull()
+                        val amountValue = AmountExpression.valueOf(amount)
 
                         // ভ্যালিডেশন
                         if (amountValue == null || amountValue <= 0) {
@@ -492,6 +492,7 @@ fun AddTransactionScreen(
                         val transaction = base.copy(
                             title = finalTitle.ifEmpty { "-" },
                             amount = amountValue,
+                            amountExpression = AmountExpression.toStore(amount),
                             type = type,
                             category = category.ifEmpty { catOtherStr },
                             date = selectedDateMillis,
@@ -515,6 +516,7 @@ fun AddTransactionScreen(
                                     id = 0,
                                     title = lenderName.trim(), // ধার দাতার নাম
                                     amount = amountValue,
+                                    amountExpression = AmountExpression.toStore(amount),
                                     type = "Borrowing", // ঋণ হিসেবে সেভ হবে
                                     category = context.getString(R.string.cat_loan),
                                     date = selectedDateMillis,
